@@ -29,6 +29,7 @@ import useFinancialRecords from '@/hooks/useFinancialRecords';
 import AcademicSessionFilter from '@/components/payments/AcademicSessionFilter';
 import FinancialRecordStatus from '@/components/payments/FinancialRecordStatus';
 import DashboardSearchFields from '@/components/executive/DashboardSearchFields';
+import ExportToGoogleSheetButton from '@/components/executive/ExportToGoogleSheetButton';
 import useDashboardStudents from '@/hooks/useDashboardStudents';
 import { dashboardSearch, levelFromSearch } from '@/lib/dashboardSearch';
 
@@ -692,6 +693,7 @@ export default function ExecutiveDashboard() {
                     <FileText className="w-4 h-4 mr-1" /> Download Dues Payers (PDF)
                   </Button>
                 )}
+                <ExportToGoogleSheetButton session={session} executiveId={exec.id} />
                 <CashReceiptPanel
                   students={students}
                   exec={exec}
