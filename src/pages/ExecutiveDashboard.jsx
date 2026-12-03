@@ -75,8 +75,14 @@ export default function ExecutiveDashboard() {
   const isWelfareExec = WELFARE_POSTS.includes(exec?.post);
   const canReadDonations = isWelfareExec || exec?.post === 'Financial Secretary' || exec?.post === 'Assistant Financial Secretary';
   const searchFilters = dashboardSearch(searchQuery, filterLevel);
-  const studentRecords = useDashboardStudents(searchFilters.level, searchFilters.search, canReadFinance);
+  const [duesStatus, setDuesStatus] = useState('all');
   const records = useFinancialRecords(session, { status: 'verified', type: filterType, ...searchFilters, sort: 'student_name' }, canReadFinance);
+  const studentRecords = useDashboardStudents(searchFilters.level, searchFilters.search, canReadFinance, {
+    status: duesStatus,
+    paidIds: records.summary.paidIds,
+    paidRegs: records.summary.paidRegs,
+    ready: !records.loading,
+  });
   const duesRecords = useFinancialRecords(session, { status: 'verified', type: 'dues', ...searchFilters, sort: 'student_name' }, canReadFinance && filterType !== 'donation');
   const donationRecords = useFinancialRecords(session, { status: 'verified', type: 'donation', ...searchFilters, sort: 'student_name' }, canReadDonations);
   const searchFields = {
@@ -396,6 +402,14 @@ export default function ExecutiveDashboard() {
                   <SelectItem value="all">All Payments</SelectItem>
                   <SelectItem value="dues">Dues Paid</SelectItem>
                   <SelectItem value="donation">Donated</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={duesStatus} onValueChange={setDuesStatus}>
+                <SelectTrigger aria-label="Filter students by dues status" className="w-36 rounded-xl border-gray-200 text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Students</SelectItem>
+                  <SelectItem value="paid">Paid Dues</SelectItem>
+                  <SelectItem value="unpaid">Not Paid</SelectItem>
                 </SelectContent>
               </Select>
             </div>

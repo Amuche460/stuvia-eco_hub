@@ -19,7 +19,6 @@ export default function StaffDashboard() {
   const [staff, setStaff] = useState(null);
   const [students, setStudents] = useState([]);
   const [session, setSession] = useState(academicSession);
-  const [notifications, setNotifications] = useState([]);
   const [events, setEvents] = useState([]);
   const [filterLevel, setFilterLevel] = useState('all');
   const [filterType, setFilterType] = useState('all');
@@ -34,17 +33,14 @@ export default function StaffDashboard() {
   }, []);
 
   const loadAll = async (sid) => {
-    const [staffList, studs, notifs, evts] = await Promise.all([
+    const [staffList, studs, evts] = await Promise.all([
       base44.entities.Staff.filter({ id: sid }),
       base44.entities.Student.list('full_name'),
-
-      base44.entities.NesaNotification.list('-created_date', 20),
       base44.entities.NesaEvent.list('event_date'),
     ]);
     if (!staffList.length) { window.location.href = createPageUrl('StaffSignIn'); return; }
     setStaff(staffList[0]);
     setStudents(studs);
-    setNotifications(notifs);
     setEvents(evts.filter(e => new Date(e.event_date) >= new Date()));
     setLoading(false);
   };
@@ -111,7 +107,6 @@ export default function StaffDashboard() {
         <Tabs defaultValue="database">
           <TabsList className="bg-gray-100 rounded-xl p-1">
             <TabsTrigger value="database" className="rounded-lg text-xs"><Users className="w-3.5 h-3.5 mr-1" /> Student DB</TabsTrigger>
-            <TabsTrigger value="notifications" className="rounded-lg text-xs"><Bell className="w-3.5 h-3.5 mr-1" /> Notifications</TabsTrigger>
             <TabsTrigger value="calendar" className="rounded-lg text-xs"><Calendar className="w-3.5 h-3.5 mr-1" /> Calendar</TabsTrigger>
           </TabsList>
 
@@ -180,26 +175,6 @@ export default function StaffDashboard() {
                 </table>
               </div>
             </div>
-          </TabsContent>
-
-          {/* Notifications */}
-          <TabsContent value="notifications" className="mt-4 space-y-3">
-            {notifications.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-400 text-sm">No notifications.</div>
-            ) : notifications.map(n => (
-              <div key={n.id} className="bg-white rounded-2xl border border-gray-100 p-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-                    <Bell className="w-4 h-4 text-blue-500" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 text-sm">{n.title}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{n.message}</p>
-                    <p className="text-xs text-gray-400 mt-1">{format(new Date(n.created_date), 'MMM d, yyyy • h:mm a')}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
           </TabsContent>
 
           {/* Calendar */}
