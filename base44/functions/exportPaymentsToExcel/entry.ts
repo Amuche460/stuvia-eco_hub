@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import * as XLSX from 'npm:xlsx@0.18.5';
 
 const FINSEC_POSTS = ['Financial Secretary', 'Assistant Financial Secretary'];
 
@@ -47,27 +48,13 @@ export default async function(req) {
       p.verified_by || '', day(p.verified_at), p.academic_session || session, day(p.created_date),
     ]);
 
-    const { accessToken } = await base44.asServiceRole.connectors.getConnection('googlesheets');
-    const auth = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' };
-    const title = `NESA Payments ${session} (exported ${day(new Date())})`;
+    const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    sheet['!cols'] = headers.map((h, i) => ({ wch: Math.max(h.length, ...rows.map(r => String(r[i]).length)) + 2 }));
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, 'Payments');
+    const file = XLSX.write(book, { type: 'base64', bookType: 'xlsx' });
 
-    const createRes = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
-      method: 'POST', headers: auth, signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ properties: { title }, sheets: [{ properties: { title: 'Payments', gridProperties: { frozenRowCount: 1 } } }] }),
-    });
-    const sheet = await createRes.json();
-    if (!createRes.ok) return Response.json({ error: sheet.error?.message || 'Could not create the Google Sheet.' }, { status: 502 });
-
-    const writeRes = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheet.spreadsheetId}/values/Payments!A1:append?valueInputOption=RAW`, {
-      method: 'POST', headers: auth, signal: AbortSignal.timeout(30000),
-      body: JSON.stringify({ values: [headers, ...rows] }),
-    });
-    if (!writeRes.ok) {
-      const err = await writeRes.json().catch(() => ({}));
-      return Response.json({ error: err.error?.message || 'Could not write records to the Google Sheet.' }, { status: 502 });
-    }
-
-    return Response.json({ url: sheet.spreadsheetUrl, count: payments.length, title });
+    return Response.json({ file, count: payments.length, filename: `NESA_Payments_${session.replace('/', '-')}.xlsx` });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
