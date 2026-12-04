@@ -24,6 +24,10 @@
     "is_verified": {
       "type": "boolean",
       "default": false
+    },
+    "association": {
+      "type": "string",
+      "description": "Departmental association portal the staff member belongs to (nesa, nuasa, cupsa). Empty means NESA (legacy records)"
     }
   },
   "required": [

@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, LogIn, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getActiveDepartment, getDepartmentById, recordAssociation } from '@/lib/activeDepartment';
 
 export default function SignIn() {
+  const dept = getActiveDepartment();
   const [regNo, setRegNo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -29,6 +31,13 @@ export default function SignIn() {
 
     const student = students[0];
 
+    if (recordAssociation(student) !== dept.id) {
+      const home = getDepartmentById(recordAssociation(student));
+      setError(`This account belongs to the ${home.shortCode} portal. Switch to ${home.name} from the home screen to sign in.`);
+      setLoading(false);
+      return;
+    }
+
     // Check graduation expiry — block access from November of graduation year
     if (student.graduation_year) {
       const now = new Date();
@@ -36,7 +45,7 @@ export default function SignIn() {
       // November = month index 10 (0-based)
       const expiryDate = new Date(gradYear, 10, 1); // Nov 1 of graduation year
       if (now >= expiryDate) {
-        setError(`Your access expired in November ${gradYear} upon graduation. Please contact NESA if you believe this is an error.`);
+        setError(`Your access expired in November ${gradYear} upon graduation. Please contact ${dept.shortCode} if you believe this is an error.`);
         setLoading(false);
         return;
       }

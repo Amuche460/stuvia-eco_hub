@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, BookOpen, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getActiveDepartment, getDepartmentById, recordAssociation } from '@/lib/activeDepartment';
 
 export default function StaffSignIn() {
+  const dept = getActiveDepartment();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -27,6 +29,10 @@ export default function StaffSignIn() {
       const staffList = await base44.entities.Staff.filter({ email: { $regex: `(?i)^${pattern}$` } });
       if (!staffList.length) { setError('No staff account found. Please register first.'); return; }
       const staff = staffList[0];
+      if (recordAssociation(staff) !== dept.id) {
+        setError(`This staff account belongs to the ${getDepartmentById(recordAssociation(staff)).shortCode} portal. Switch department from the home screen to sign in.`);
+        return;
+      }
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
       const expiry = new Date(Date.now() + 10 * 60 * 1000).toISOString();
       await base44.entities.Staff.update(staff.id, { otp_code: otp, otp_expiry: expiry });
@@ -34,8 +40,8 @@ export default function StaffSignIn() {
       localStorage.setItem('nesa_staff_pending_email', normalizedEmail);
       await base44.integrations.Core.SendEmail({
         to: staff.email.trim(),
-        subject: 'NESA Staff Portal - Sign In Code',
-        body: `Hello ${staff.full_name},\n\nYour NESA Staff Portal sign-in code is: ${otp}\n\nExpires in 10 minutes. No administrator approval is required.`,
+        subject: `${dept.shortCode} Staff Portal - Sign In Code`,
+        body: `Hello ${staff.full_name},\n\nYour ${dept.shortCode} Staff Portal sign-in code is: ${otp}\n\nExpires in 10 minutes. No administrator approval is required.`,
       });
       window.location.href = createPageUrl('StaffVerifyOtp');
     } catch (e) {
@@ -52,7 +58,7 @@ export default function StaffSignIn() {
             <BookOpen className="w-6 h-6 text-blue-600" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Staff Sign In</h1>
-          <p className="text-gray-500 text-sm mt-1">For CU Economics staff only. Confirm your email to sign in, no admin approval needed.</p>
+          <p className="text-gray-500 text-sm mt-1">For CU {dept.courseName} staff only. Confirm your email to sign in, no admin approval needed.</p>
         </div>
 
         {error && (

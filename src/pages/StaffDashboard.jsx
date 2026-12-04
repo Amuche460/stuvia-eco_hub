@@ -10,6 +10,7 @@ import { LogOut, Users, Calendar, Bell, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { academicSession } from '@/lib/duesCycle';
+import { associationScope, getActiveDepartment } from '@/lib/activeDepartment';
 import useFinancialRecords from '@/hooks/useFinancialRecords';
 import AcademicSessionFilter from '@/components/payments/AcademicSessionFilter';
 import FinancialRecordStatus from '@/components/payments/FinancialRecordStatus';
@@ -34,7 +35,7 @@ export default function StaffDashboard() {
   const loadAll = async (sid) => {
     const [staffList, studs, notifs, evts] = await Promise.all([
       base44.entities.Staff.filter({ id: sid }),
-      base44.entities.Student.list('full_name'),
+      base44.entities.Student.filter(associationScope(), 'full_name'),
 
       base44.entities.NesaNotification.list('-created_date', 20),
       base44.entities.NesaEvent.list('event_date'),
@@ -92,7 +93,7 @@ export default function StaffDashboard() {
             </div>
             <div>
               <h2 className="text-xl font-bold">{staff?.full_name}</h2>
-              <p className="text-blue-200 text-sm">{staff?.department || 'Economics Department'} • Staff</p>
+              <p className="text-blue-200 text-sm">{staff?.department || `${getActiveDepartment().courseName} Department`} • Staff</p>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-4 gap-2">
@@ -202,7 +203,7 @@ export default function StaffDashboard() {
 
           {/* Calendar */}
           <TabsContent value="calendar" className="mt-4 space-y-3">
-            <p className="text-sm text-gray-500 mb-2">Upcoming NESA Events</p>
+            <p className="text-sm text-gray-500 mb-2">Upcoming {getActiveDepartment().shortCode} Events</p>
             {events.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-400 text-sm">No upcoming events.</div>
             ) : events.map(e => (

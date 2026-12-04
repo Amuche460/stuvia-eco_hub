@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, XCircle, Loader2, UserCheck } from 'lucide-react';
 import { format } from 'date-fns';
+import { associationScope } from '@/lib/activeDepartment';
 
 export default function ApproveExecutivesPanel() {
   const [executives, setExecutives] = useState([]);
@@ -13,7 +14,7 @@ export default function ApproveExecutivesPanel() {
 
   const load = async () => {
     setLoading(true);
-    const all = await base44.entities.Executive.list('-created_date');
+    const all = await base44.entities.Executive.filter(associationScope(), '-created_date');
     setExecutives(all);
     setLoading(false);
   };

@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, Shield, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getActiveDepartment, isMatricAllowed, matricRuleText, associationScope } from '@/lib/activeDepartment';
 
 export default function ExecutiveSignIn() {
+  const dept = getActiveDepartment();
   const [matricNo, setMatricNo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -20,9 +22,9 @@ export default function ExecutiveSignIn() {
 
     const trimmed = matricNo.trim();
 
-    // Validate AF at positions 3-4 (index 2-3)
-    if (trimmed.length < 4 || trimmed[2].toUpperCase() !== 'A' || trimmed[3].toUpperCase() !== 'F') {
-      setError('Invalid matriculation number. Executive matric numbers have "AF" as the 3rd and 4th characters.');
+    // Validate the department's matric code at positions 3-4
+    if (trimmed.length < 4 || !isMatricAllowed(dept, trimmed)) {
+      setError(`Invalid matriculation number. ${matricRuleText(dept) || 'Please check and try again.'}`);
       return;
     }
 
@@ -30,7 +32,8 @@ export default function ExecutiveSignIn() {
 
     const executives = await base44.entities.Executive.filter({
       matric_no: { $regex: `^\\s*${trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, $options: 'i' },
-      is_active: true
+      is_active: true,
+      ...associationScope(dept.id),
     });
 
     if (executives.length === 0) {
@@ -80,7 +83,7 @@ export default function ExecutiveSignIn() {
             <Shield className="w-6 h-6 text-purple-600" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Executive Sign In</h1>
-          <p className="text-gray-500 text-sm mt-1">For approved NESA executives only</p>
+          <p className="text-gray-500 text-sm mt-1">For approved {dept.shortCode} executives only</p>
         </div>
 
         {error && (
@@ -92,7 +95,7 @@ export default function ExecutiveSignIn() {
             <Label className="text-gray-700">Matriculation Number</Label>
             <Input required value={matricNo} onChange={e => setMatricNo(e.target.value)}
               placeholder="e.g. 22AF001234" className="mt-1 rounded-xl h-11" />
-            <p className="text-xs text-gray-400 mt-1">Must contain "AF" as the 3rd and 4th characters.</p>
+            {matricRuleText(dept) && <p className="text-xs text-gray-400 mt-1">{matricRuleText(dept)}</p>}
           </div>
           <Button type="submit" disabled={loading}
             className="w-full bg-purple-700 hover:bg-purple-800 rounded-xl h-12 text-base">

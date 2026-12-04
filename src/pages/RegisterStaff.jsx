@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, BookOpen, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getActiveDepartment } from '@/lib/activeDepartment';
 
 export default function RegisterStaff() {
+  const dept = getActiveDepartment();
   const [form, setForm] = useState({ full_name: '', email: '', department: '', phone: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -32,15 +34,15 @@ export default function RegisterStaff() {
       const staff = await base44.entities.Staff.create({
         ...form, full_name: form.full_name.trim(), email,
         department: form.department.trim(), phone: form.phone.trim(),
-        otp_code: otp, otp_expiry: expiry, is_verified: false,
+        otp_code: otp, otp_expiry: expiry, is_verified: false, association: dept.id,
       });
       accountCreated = true;
       localStorage.setItem('nesa_staff_pending_id', staff.id);
       localStorage.setItem('nesa_staff_pending_email', email);
       await base44.integrations.Core.SendEmail({
         to: email,
-        subject: 'NESA Staff Portal - Verification Code',
-        body: `Hello ${form.full_name.trim()},\n\nYour NESA Staff Portal verification code is: ${otp}\n\nThis code expires in 10 minutes. Confirm your email to enter your portal immediately; no administrator approval is required.`,
+        subject: `${dept.shortCode} Staff Portal - Verification Code`,
+        body: `Hello ${form.full_name.trim()},\n\nYour ${dept.shortCode} Staff Portal verification code is: ${otp}\n\nThis code expires in 10 minutes. Confirm your email to enter your portal immediately; no administrator approval is required.`,
       });
       window.location.href = createPageUrl('StaffVerifyOtp');
     } catch (e) {
@@ -64,7 +66,7 @@ export default function RegisterStaff() {
               <BookOpen className="w-6 h-6 text-blue-600" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Staff Registration</h1>
-            <p className="text-gray-500 text-sm mt-1">For CU Economics department staff. Verify your email and access your portal immediately, no admin approval required.</p>
+            <p className="text-gray-500 text-sm mt-1">For CU {dept.courseName} department staff. Verify your email and access your portal immediately, no admin approval required.</p>
           </div>
 
           {error && (
@@ -85,7 +87,7 @@ export default function RegisterStaff() {
             <div>
               <Label className="text-gray-700">Department</Label>
               <Input value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))}
-                placeholder="e.g. Economics" className="mt-1 rounded-xl h-11" />
+                placeholder={`e.g. ${dept.courseName}`} className="mt-1 rounded-xl h-11" />
             </div>
             <div>
               <Label className="text-gray-700">Phone</Label>

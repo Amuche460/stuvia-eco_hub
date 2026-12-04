@@ -4,6 +4,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import PaymentHistory from './pages/PaymentHistory';
 import NesaCalendar from './pages/NesaCalendar';
 import UpdateProfile from './pages/UpdateProfile';
+import { applyDepartmentTheme, getActiveDepartment } from '@/lib/activeDepartment';
 
 // The four student tabs stay mounted while the student area is open, so each tab
 // keeps its scroll position and current view state when switching between them.
@@ -21,6 +22,11 @@ export default function Layout({ children, currentPageName }) {
   const isStudentArea = isTabPage || OTHER_STUDENT_PAGES.includes(currentPageName);
   const scrollPositions = useRef({});
   const lastTab = useRef(null);
+
+  // Keep the active department's colour theme applied across pages
+  useEffect(() => {
+    if (currentPageName !== 'Home') applyDepartmentTheme(getActiveDepartment().id);
+  }, [currentPageName]);
 
   // Remember where each tab was scrolled to, and restore it when returning
   useEffect(() => {

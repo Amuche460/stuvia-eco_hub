@@ -78,6 +78,10 @@
     },
     "otp_expiry": {
       "type": "string"
+    },
+    "association": {
+      "type": "string",
+      "description": "Departmental association the executive serves (nesa, nuasa, cupsa). Empty means NESA (legacy records)"
     }
   },
   "required": [

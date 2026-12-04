@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { associationScope } from '@/lib/activeDepartment';
 
 export default function useDashboardStudents(level, search, enabled) {
   const client = useQueryClient();
-  const query = {};
+  const query = associationScope();
   if (level && level !== 'all') query.level = level;
   if (search) {
     const pattern = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

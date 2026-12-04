@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import MobileSelect from '@/components/MobileSelect';
 import { UserPlus, ArrowLeft, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getActiveDepartment, isMatricAllowed, matricRuleText } from '@/lib/activeDepartment';
 
 const LEVEL_OPTIONS = [
   { value: '100', label: '100 Level' },
@@ -18,6 +19,7 @@ const LEVEL_OPTIONS = [
 ];
 
 export default function Register() {
+  const dept = getActiveDepartment();
   const [form, setForm] = useState({
     full_name: '', reg_no: '', matric_no: '', level: '', email: '', date_of_birth: '', graduation_year: ''
   });
@@ -29,9 +31,9 @@ export default function Register() {
     setError('');
     setLoading(true);
 
-    // Validate matric number if provided — only economics students have AF as 3rd & 4th characters
-    if (form.matric_no && form.matric_no.trim().toUpperCase().slice(2, 4) !== 'AF') {
-      setError('Not authorized. This app is only for Economics students. Your matric number must have "AF" as the 3rd and 4th characters.');
+    // Validate matric number if provided, against the department's matric codes
+    if (form.matric_no && !isMatricAllowed(dept, form.matric_no)) {
+      setError(`Not authorized. This portal is only for ${dept.courseName} students. ${matricRuleText(dept)}`);
       setLoading(false);
       return;
     }
@@ -48,6 +50,7 @@ export default function Register() {
       ...form,
       registration_level: form.level,
       is_verified: true,
+      association: dept.id,
     });
 
     localStorage.setItem('nesa_student_id', student.id);
@@ -55,17 +58,17 @@ export default function Register() {
     // Send welcome email asynchronously — don't block redirect
     base44.integrations.Core.SendEmail({
       to: form.email,
-      subject: '🎉 Welcome to NESA Portal!',
+      subject: `🎉 Welcome to ${dept.shortCode} Portal!`,
       body: `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; background: #f0fdf4; border-radius: 16px; padding: 32px; text-align: center;">
-          <h2 style="color: #1a6b62;">Welcome to NESA, ${form.full_name.split(' ')[0]}! 🎉</h2>
-          <p style="color: #374151; font-size: 15px; line-height: 1.6;">You've successfully registered on the NESA Portal.</p>
+          <h2 style="color: #1a6b62;">Welcome to ${dept.shortCode}, ${form.full_name.split(' ')[0]}! 🎉</h2>
+          <p style="color: #374151; font-size: 15px; line-height: 1.6;">You've successfully registered on the ${dept.shortCode} Portal.</p>
           <div style="background: #fff; border-radius: 12px; padding: 16px; margin: 20px 0; border: 1px solid #d1fae5;">
             <p style="margin: 0; color: #555; font-size: 13px;">Your Sign-In Credential</p>
             <p style="margin: 8px 0 0; font-size: 22px; font-weight: bold; color: #1a6b62; font-family: monospace; letter-spacing: 2px;">${form.reg_no}</p>
             <p style="margin: 4px 0 0; color: #888; font-size: 12px;">Keep your registration number safe — you'll need it to sign in.</p>
           </div>
-          <p style="color: #6b7280; font-size: 13px;">Nigerian Economic Students Association · Covenant University</p>
+          <p style="color: #6b7280; font-size: 13px;">${dept.associationName} · Covenant University</p>
         </div>
       `
     });
@@ -93,7 +96,7 @@ export default function Register() {
               <NesaLogo size="lg" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mt-4">Create Your Account</h1>
-            <p className="text-gray-500 mt-1">Register as a NESA member</p>
+            <p className="text-gray-500 mt-1">Register as a {dept.shortCode} member</p>
           </div>
 
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-emerald-100 shadow-lg p-6 space-y-4">

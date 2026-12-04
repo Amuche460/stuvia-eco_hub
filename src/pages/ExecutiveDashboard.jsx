@@ -30,6 +30,7 @@ import AcademicSessionFilter from '@/components/payments/AcademicSessionFilter';
 import FinancialRecordStatus from '@/components/payments/FinancialRecordStatus';
 import DashboardSearchFields from '@/components/executive/DashboardSearchFields';
 import useDashboardStudents from '@/hooks/useDashboardStudents';
+import { associationScope } from '@/lib/activeDepartment';
 import { dashboardSearch, levelFromSearch } from '@/lib/dashboardSearch';
 
 // Only the General Secretary can post announcements
@@ -129,7 +130,7 @@ export default function ExecutiveDashboard() {
     const [anns, suggs, studs] = await Promise.all([
       base44.entities.NesaAnnouncement.list('-created_date'),
       base44.entities.Suggestion.list('-created_date'),
-      canViewDues ? base44.entities.Student.filter({}, { sort: 'full_name', limit: 1000 }).then(p => p.items) : Promise.resolve([]),
+      canViewDues ? base44.entities.Student.filter(associationScope(), { sort: 'full_name', limit: 1000 }).then(p => p.items) : Promise.resolve([]),
 
     ]);
 

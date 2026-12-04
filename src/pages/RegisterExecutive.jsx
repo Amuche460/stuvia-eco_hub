@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import MobileSelect from '@/components/MobileSelect';
 import { ArrowLeft, Shield, Loader2, CheckCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getActiveDepartment, isMatricAllowed, matricRuleText, associationScope } from '@/lib/activeDepartment';
 
 const POSTS = [
   "President","Vice President Male","Vice President Female","Senate President",
@@ -43,7 +44,8 @@ export default function RegisterExecutive() {
   const [submitted, setSubmitted] = useState(false);
   const [autoApproved, setAutoApproved] = useState(false);
 
-  const EXCO_SECRET_CODE = 'STUVIA_ECOHUB';
+  const dept = getActiveDepartment();
+  const EXCO_SECRET_CODE = dept.execSecretCode;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -54,10 +56,15 @@ export default function RegisterExecutive() {
       return;
     }
 
+    if (!isMatricAllowed(dept, form.matric_no)) {
+      setError(`Not authorized. This portal is only for ${dept.courseName} executives. ${matricRuleText(dept)}`);
+      return;
+    }
+
     setLoading(true);
 
-    // Check if post is already taken
-    const existing = await base44.entities.Executive.filter({ post: form.post, is_active: true, is_approved: true });
+    // Check if post is already taken within this association
+    const existing = await base44.entities.Executive.filter({ post: form.post, is_active: true, is_approved: true, ...associationScope(dept.id) });
     if (existing.length > 0) {
       setError(`The post of "${form.post}" is already occupied by an active executive.`);
       setLoading(false);
@@ -90,6 +97,7 @@ export default function RegisterExecutive() {
       matric_no: form.matric_no.trim().toUpperCase(),
       email: form.email.trim(),
       student_id: studentId,
+      association: dept.id,
       is_active: true,
       is_approved: codeMatches,
     });
@@ -136,7 +144,7 @@ export default function RegisterExecutive() {
               <Shield className="w-6 h-6 text-purple-600" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Executive Registration</h1>
-            <p className="text-gray-500 text-sm mt-1">For NESA executives & officers only</p>
+            <p className="text-gray-500 text-sm mt-1">For {dept.shortCode} executives & officers only</p>
           </div>
 
           {error && (

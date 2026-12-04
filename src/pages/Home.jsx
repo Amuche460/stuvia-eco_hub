@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { UNIVERSITIES, COVENANT_DEPARTMENTS, STORAGE_KEYS } from '@/lib/stuviaInstitutions';
+import { UNIVERSITIES, STORAGE_KEYS } from '@/lib/stuviaInstitutions';
 import StuviaGatewayShell from '@/components/gateway/StuviaBrandHeader';
 import GatewayAuthStep from '@/components/gateway/GatewayAuthStep';
 import FindInstitutionStep from '@/components/gateway/FindInstitutionStep';
 import RequestInstitutionStep from '@/components/gateway/RequestInstitutionStep';
 import SelectDepartmentStep from '@/components/gateway/SelectDepartmentStep';
-import DepartmentComingSoonHub from '@/components/gateway/DepartmentComingSoonHub';
+import DepartmentHub from '@/components/gateway/DepartmentHub';
 import NesaEcoHub from '@/components/gateway/NesaEcoHub';
+import { applyDepartmentTheme, getDepartmentById } from '@/lib/activeDepartment';
 
 function readStoredJson(key) {
   try {
@@ -24,6 +25,11 @@ export default function Home() {
   const [university, setUniversity] = useState(() => readStoredJson(STORAGE_KEYS.UNIVERSITY));
   const [department, setDepartment] = useState(() => readStoredJson(STORAGE_KEYS.DEPARTMENT));
   const [requestInitialName, setRequestInitialName] = useState('');
+
+  // Gateway screens use the Stuvia (NESA) palette; a department hub uses its own
+  useEffect(() => {
+    applyDepartmentTheme(department?.id || 'nesa');
+  }, [department]);
 
   // Determine active step in the gateway when no department is active
   const [step, setStep] = useState(() => {
@@ -87,13 +93,9 @@ export default function Home() {
       return <NesaEcoHub onSwitchDepartment={handleSwitchDepartment} />;
     }
     return (
-      <DepartmentComingSoonHub
-        department={department}
+      <DepartmentHub
+        department={getDepartmentById(department.id)}
         onSwitchDepartment={handleSwitchDepartment}
-        onOpenNesa={() => {
-          const nesa = COVENANT_DEPARTMENTS.find((d) => d.id === 'nesa');
-          handleSelectDepartment(nesa);
-        }}
       />
     );
   }
