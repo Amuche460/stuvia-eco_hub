@@ -31,26 +31,38 @@ export default function DepartmentHub({ department, onSwitchDepartment }) {
         </div>
       </header>
 
-      <section className="max-w-6xl mx-auto px-4 pt-16 pb-16 md:pt-24 text-center">
+      <section className="relative max-w-6xl mx-auto px-4 pt-16 pb-16 md:pt-24 text-center">
+        <motion.div aria-hidden className="pointer-events-none absolute -top-10 -left-10 w-56 h-56 rounded-full bg-spark-400/30 blur-3xl"
+          animate={{ y: [0, 20, 0], x: [0, 15, 0] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }} />
+        <motion.div aria-hidden className="pointer-events-none absolute top-20 -right-10 w-64 h-64 rounded-full bg-emerald-400/30 blur-3xl"
+          animate={{ y: [0, -20, 0], x: [0, -15, 0] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
+        <div className="relative">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <div className="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
+          <div className="inline-flex items-center gap-2 bg-spark-100 text-emerald-800 border border-spark-300 px-4 py-1.5 rounded-full text-sm font-semibold mb-6">
             <Users className="w-4 h-4" /> Covenant University · {department.associationName}
           </div>
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-gray-100 leading-tight mb-4">
-            {department.shortCode} Dues & Receipts,<br /><span className="text-emerald-700">Made Simple.</span>
+            {department.shortCode} Dues & Receipts,<br />
+            <span className="bg-gradient-to-r from-emerald-700 via-emerald-500 to-spark-500 bg-clip-text text-transparent">Made Simple.</span>
           </h1>
           <p className="text-gray-500 dark:text-gray-400 text-lg max-w-2xl mx-auto mb-8">{department.description}</p>
           <DepartmentPortalLinks />
         </motion.div>
+        </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-4 pb-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {FEATURES.map(f => (
-          <div key={f.title} className="rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-300 p-6">
-            <f.icon className="w-8 h-8 mb-3" />
+        {FEATURES.map((f, i) => (
+          <motion.div key={f.title} whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }} whileTap={{ scale: 0.97 }}
+            className={`rounded-2xl p-6 text-white shadow-lg cursor-default ${i % 2
+              ? 'bg-gradient-to-br from-spark-400 to-spark-600 shadow-spark-400/40'
+              : 'bg-gradient-to-br from-emerald-600 to-emerald-800 shadow-emerald-500/40'}`}>
+            <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-3">
+              <f.icon className="w-6 h-6" />
+            </div>
             <h3 className="font-bold text-lg mb-1">{f.title}</h3>
-            <p className="text-sm opacity-70">{f.desc}</p>
-          </div>
+            <p className="text-sm text-white/85">{f.desc}</p>
+          </motion.div>
         ))}
       </section>
 

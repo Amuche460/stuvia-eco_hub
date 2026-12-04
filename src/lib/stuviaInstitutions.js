@@ -68,7 +68,16 @@ const PALETTES = {
   // NUASA logo navy (#0e2a52)
   navy: { 50: '240 244 250', 100: '219 228 241', 200: '184 201 226', 300: '138 163 204', 400: '87 118 168', 500: '52 84 138', 600: '33 64 115', 700: '22 52 98', 800: '14 42 82', 900: '10 31 62', 950: '6 19 40' },
   // CUPSA logo sage green (#a2be8a)
-  sage: { 50: '244 248 240', 100: '230 239 222', 200: '208 225 193', 300: '182 208 160', 400: '162 190 138', 500: '134 165 108', 600: '106 136 82', 700: '83 108 64', 800: '66 86 52', 900: '52 68 42', 950: '29 39 23' },
+  sage: { 50: '244 249 238', 100: '228 241 214', 200: '204 228 180', 300: '178 214 142', 400: '162 190 138', 500: '122 176 82', 600: '96 148 58', 700: '74 120 44', 800: '58 96 36', 900: '45 74 30', 950: '25 42 16' },
+};
+
+// Bright accent palettes ("spark" classes) that pair with each main colour
+const ACCENTS = {
+  amber: { 100: '254 243 199', 300: '252 211 77', 400: '251 191 36', 500: '245 158 11', 600: '217 119 6' },
+  // Gold that pops against NUASA navy
+  gold: { 100: '255 246 204', 300: '255 219 102', 400: '255 200 40', 500: '247 178 0', 600: '214 145 0' },
+  // Coral that complements CUPSA sage green
+  coral: { 100: '255 228 220', 300: '255 166 140', 400: '255 128 98', 500: '250 96 70', 600: '226 70 48' },
 };
 
 // matricCodes: allowed 3rd & 4th characters of the matric number for this department.
@@ -85,6 +94,7 @@ export const COVENANT_DEPARTMENTS = [
     description: 'Pay NESA dues, download verified receipts, donate to Love Foundation & share feedback.',
     color: 'emerald',
     palette: PALETTES.emerald,
+    accent: ACCENTS.amber,
     logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/84f11a8f1_ChatGPTImageSep17202612_24_39PM.png',
     matricCodes: ['AF'],
     execSecretCode: 'STUVIA_ECOHUB',
@@ -101,6 +111,7 @@ export const COVENANT_DEPARTMENTS = [
     description: 'Departmental dues collection, automated receipts, and executive portal for Accounting students.',
     color: 'blue',
     palette: PALETTES.navy,
+    accent: ACCENTS.gold,
     logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/0094f2d737f4fb0a4f27c692e05ed3d1_IMG_20261104_094920_038.jpg',
     matricCodes: ['AA'],
     execSecretCode: 'STUVIA_NUASA',
@@ -117,6 +128,7 @@ export const COVENANT_DEPARTMENTS = [
     description: 'Departmental dues collection, automated receipts, and welfare hub for Psychology students.',
     color: 'emerald',
     palette: PALETTES.sage,
+    accent: ACCENTS.coral,
     logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/e05127455e45091a832a6b12256bdf32_IMG-20261103-WA0000.jpg',
     matricCodes: ['BB'],
     execSecretCode: 'STUVIA_CUPSA',

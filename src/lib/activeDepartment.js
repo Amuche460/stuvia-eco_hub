@@ -18,9 +18,10 @@ export function getActiveDepartment() {
 
 // Recolours the app's brand ("emerald") classes to the department palette.
 export function applyDepartmentTheme(id) {
-  const { palette } = getDepartmentById(id);
+  const { palette, accent } = getDepartmentById(id);
   const root = document.documentElement;
   Object.entries(palette).forEach(([shade, rgb]) => root.style.setProperty(`--brand-${shade}`, rgb));
+  Object.entries(accent).forEach(([shade, rgb]) => root.style.setProperty(`--spark-${shade}`, rgb));
 }
 
 // Query fragment that keeps records within one association. Legacy records without

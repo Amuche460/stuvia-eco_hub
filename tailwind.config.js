@@ -14,6 +14,10 @@ module.exports = {
   			emerald: Object.fromEntries(
   				['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'].map((s) => [s, `rgb(var(--brand-${s}) / <alpha-value>)`])
   			),
+  			// Department accent colour that complements the brand colour
+  			spark: Object.fromEntries(
+  				['100', '300', '400', '500', '600'].map((s) => [s, `rgb(var(--spark-${s}) / <alpha-value>)`])
+  			),
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
