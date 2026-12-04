@@ -1,0 +1,165 @@
+{
+  "name": "Election",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "election",
+        "poll"
+      ],
+      "default": "election",
+      "description": "Formal election or informal poll (polls reserved for a later release)"
+    },
+    "title": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string",
+      "default": "NESA",
+      "description": "Departmental portal that owns this election"
+    },
+    "description": {
+      "type": "string"
+    },
+    "academic_session": {
+      "type": "string",
+      "description": "e.g. 2026/2027"
+    },
+    "opens_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Voting opens (UTC ISO)"
+    },
+    "closes_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Voting closes (UTC ISO)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "scheduled",
+        "cancelled",
+        "archived",
+        "results_published"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "red",
+        "gray",
+        "green"
+      ],
+      "default": "draft",
+      "description": "Stored status. Open/closed are derived from opens_at/closes_at while scheduled."
+    },
+    "result_visibility": {
+      "type": "string",
+      "enum": [
+        "confidential",
+        "public_after_close",
+        "live"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green"
+      ],
+      "default": "confidential"
+    },
+    "categories": {
+      "type": "array",
+      "description": "Ordered categories, each with ordered positions and their candidates",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "full_name": {
+                        "type": "string"
+                      },
+                      "level": {
+                        "type": "string"
+                      },
+                      "photo_url": {
+                        "type": "string"
+                      },
+                      "manifesto": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "published_at": {
+      "type": "string"
+    },
+    "results_published_at": {
+      "type": "string"
+    },
+    "cancel_reason": {
+      "type": "string"
+    },
+    "created_by_exec": {
+      "type": "string",
+      "description": "Executive record ID of the creator"
+    }
+  },
+  "required": [
+    "title",
+    "opens_at",
+    "closes_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "VoterParticipation",
+  "type": "object",
+  "description": "Which positions a student has voted for in an election. Never stores the candidate chosen.",
+  "properties": {
+    "election_id": {
+      "type": "string"
+    },
+    "student_id": {
+      "type": "string"
+    },
+    "positions_voted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "election_id",
+    "student_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

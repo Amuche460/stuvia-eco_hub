@@ -14,7 +14,7 @@ const TAB_PAGES = [
   { page: 'UpdateProfile', Component: UpdateProfile },
 ];
 const TAB_KEYS = TAB_PAGES.map(t => t.page);
-const OTHER_STUDENT_PAGES = ['PayDues', 'Donate', 'Suggestions'];
+const OTHER_STUDENT_PAGES = ['PayDues', 'Donate', 'Suggestions', 'Elections'];
 
 export default function Layout({ children, currentPageName }) {
   const isTabPage = TAB_KEYS.includes(currentPageName);

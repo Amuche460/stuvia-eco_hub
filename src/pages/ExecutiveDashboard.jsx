@@ -10,8 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import {
-  LogOut, Users, Calendar, Megaphone, FileText, Bell, Loader2, Plus, X, CheckCircle, UserCheck, ExternalLink, CreditCard, Trash2, Heart
+  LogOut, Users, Calendar, Megaphone, FileText, Bell, Loader2, Plus, X, CheckCircle, UserCheck, ExternalLink, CreditCard, Trash2, Heart, Vote
 } from 'lucide-react';
+import { ELECTION_ADMIN_POSTS } from '@/lib/electionApi';
 import ApproveExecutivesPanel from '../components/executive/ApproveExecutivesPanel';
 import CashReceiptPanel from '../components/executive/CashReceiptPanel';
 import ProofDialog from '../components/executive/ProofDialog';
@@ -314,6 +315,13 @@ export default function ExecutiveDashboard() {
               <Link to={createPageUrl('StudentDashboard')}>
                 <Button variant="outline" size="sm" className="rounded-xl text-xs border-emerald-200 text-emerald-700">
                   Student Portal
+                </Button>
+              </Link>
+            )}
+            {ELECTION_ADMIN_POSTS.includes(exec?.post) && (
+              <Link to="/ElectionAdmin">
+                <Button variant="outline" size="sm" className="rounded-xl text-xs border-purple-200 text-purple-700">
+                  <Vote className="w-3.5 h-3.5 mr-1" /> Elections
                 </Button>
               </Link>
             )}

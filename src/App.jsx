@@ -9,6 +9,8 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { ThemeProvider } from '@/lib/ThemeContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { AnimatePresence, motion } from 'framer-motion';
+import Elections from './pages/Elections';
+import ElectionAdmin from './pages/ElectionAdmin';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -74,6 +76,8 @@ const AuthenticatedApp = () => {
               }
             />
           ))}
+          <Route path="/Elections" element={<LayoutWrapper currentPageName="Elections"><Elections /></LayoutWrapper>} />
+          <Route path="/ElectionAdmin" element={<LayoutWrapper currentPageName="ElectionAdmin"><ElectionAdmin /></LayoutWrapper>} />
           <Route path="*" element={<PageNotFound />} />
         </Routes>
       </motion.div>
