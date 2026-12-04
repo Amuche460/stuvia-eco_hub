@@ -63,11 +63,12 @@ export const UNIVERSITIES = [
 ];
 
 // Brand palettes (RGB channels) that recolour every "emerald" class in the app.
-// NUASA and CUPSA palettes are provisional until their official logo colours are confirmed.
 const PALETTES = {
   emerald: { 50: '236 253 245', 100: '209 250 229', 200: '167 243 208', 300: '110 231 183', 400: '52 211 153', 500: '16 185 129', 600: '5 150 105', 700: '4 120 87', 800: '6 95 70', 900: '6 78 59', 950: '2 44 34' },
-  blue: { 50: '239 246 255', 100: '219 234 254', 200: '191 219 254', 300: '147 197 253', 400: '96 165 250', 500: '59 130 246', 600: '37 99 235', 700: '29 78 216', 800: '30 64 175', 900: '30 58 138', 950: '23 37 84' },
-  purple: { 50: '250 245 255', 100: '243 232 255', 200: '233 213 255', 300: '216 180 254', 400: '192 132 252', 500: '168 85 247', 600: '147 51 234', 700: '126 34 206', 800: '107 33 168', 900: '88 28 135', 950: '59 7 100' },
+  // NUASA logo navy (#0e2a52)
+  navy: { 50: '240 244 250', 100: '219 228 241', 200: '184 201 226', 300: '138 163 204', 400: '87 118 168', 500: '52 84 138', 600: '33 64 115', 700: '22 52 98', 800: '14 42 82', 900: '10 31 62', 950: '6 19 40' },
+  // CUPSA logo sage green (#a2be8a)
+  sage: { 50: '244 248 240', 100: '230 239 222', 200: '208 225 193', 300: '182 208 160', 400: '162 190 138', 500: '134 165 108', 600: '106 136 82', 700: '83 108 64', 800: '66 86 52', 900: '52 68 42', 950: '29 39 23' },
 };
 
 // matricCodes: allowed 3rd & 4th characters of the matric number for this department.
@@ -99,8 +100,8 @@ export const COVENANT_DEPARTMENTS = [
     hubTagline: 'nuasa hub',
     description: 'Departmental dues collection, automated receipts, and executive portal for Accounting students.',
     color: 'blue',
-    palette: PALETTES.blue,
-    logoUrl: null,
+    palette: PALETTES.navy,
+    logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/0094f2d737f4fb0a4f27c692e05ed3d1_IMG_20261104_094920_038.jpg',
     matricCodes: [],
     execSecretCode: 'STUVIA_NUASA',
     isReady: true,
@@ -114,9 +115,9 @@ export const COVENANT_DEPARTMENTS = [
     hubName: 'STUVIA CUPSA Hub',
     hubTagline: 'cupsa hub',
     description: 'Departmental dues collection, automated receipts, and welfare hub for Psychology students.',
-    color: 'purple',
-    palette: PALETTES.purple,
-    logoUrl: null,
+    color: 'emerald',
+    palette: PALETTES.sage,
+    logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/e05127455e45091a832a6b12256bdf32_IMG-20261103-WA0000.jpg',
     matricCodes: [],
     execSecretCode: 'STUVIA_CUPSA',
     isReady: true,
