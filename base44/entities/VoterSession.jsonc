@@ -1,0 +1,51 @@
+{
+  "name": "VoterSession",
+  "type": "object",
+  "description": "Server-issued session after email code verification, for voting (student) or election admin (executive)",
+  "properties": {
+    "token": {
+      "type": "string"
+    },
+    "subject_type": {
+      "type": "string",
+      "enum": [
+        "student",
+        "executive"
+      ]
+    },
+    "subject_id": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "token",
+    "subject_type",
+    "subject_id",
+    "expires_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

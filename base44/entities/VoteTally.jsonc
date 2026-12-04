@@ -1,0 +1,47 @@
+{
+  "name": "VoteTally",
+  "type": "object",
+  "description": "Secret-ballot vote counts. Holds only an atomic counter per candidate, never who voted.",
+  "properties": {
+    "election_id": {
+      "type": "string"
+    },
+    "position_id": {
+      "type": "string"
+    },
+    "candidate_id": {
+      "type": "string"
+    },
+    "votes": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "election_id",
+    "position_id",
+    "candidate_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

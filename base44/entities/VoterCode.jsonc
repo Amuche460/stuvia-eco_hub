@@ -1,0 +1,55 @@
+{
+  "name": "VoterCode",
+  "type": "object",
+  "description": "One-time email verification codes (hashed) for election access",
+  "properties": {
+    "subject_type": {
+      "type": "string",
+      "enum": [
+        "student",
+        "executive"
+      ]
+    },
+    "subject_id": {
+      "type": "string"
+    },
+    "code_hash": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "string"
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "subject_type",
+    "subject_id",
+    "code_hash",
+    "expires_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

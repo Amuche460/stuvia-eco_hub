@@ -112,7 +112,7 @@ export const COVENANT_DEPARTMENTS = [
     color: 'blue',
     palette: PALETTES.navy,
     accent: ACCENTS.gold,
-    logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/0094f2d737f4fb0a4f27c692e05ed3d1_IMG_20261104_094920_038.jpg',
+    logoUrl: 'https://base44.app/api/apps/6998637834968a098c6b2721/files/mp/public/6998637834968a098c6b2721/46651c6c907862e24c8c37281083fbdc_nuasa-logo.jpg',
     matricCodes: ['AA'],
     execSecretCode: 'STUVIA_NUASA',
     isReady: true,
