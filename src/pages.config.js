@@ -51,7 +51,6 @@ import AdminDashboard from './pages/AdminDashboard';
 import Donate from './pages/Donate';
 import ExecutiveDashboard from './pages/ExecutiveDashboard';
 import ExecutiveSignIn from './pages/ExecutiveSignIn';
-import ExecutiveVerifyOtp from './pages/ExecutiveVerifyOtp';
 import Home from './pages/Home';
 import NesaCalendar from './pages/NesaCalendar';
 import PayDues from './pages/PayDues';
@@ -63,13 +62,11 @@ import SignIn from './pages/SignIn';
 import Splash from './pages/Splash';
 import StaffDashboard from './pages/StaffDashboard';
 import StaffSignIn from './pages/StaffSignIn';
-import StaffVerifyOtp from './pages/StaffVerifyOtp';
 import StudentDashboard from './pages/StudentDashboard';
 import StudentProfileDetail from './pages/StudentProfileDetail';
 import StudentProfiles from './pages/StudentProfiles';
 import Suggestions from './pages/Suggestions';
 import UpdateProfile from './pages/UpdateProfile';
-import VerifyOtp from './pages/VerifyOtp';
 import __Layout from './Layout.jsx';
 
 
@@ -78,7 +75,6 @@ export const PAGES = {
     "Donate": Donate,
     "ExecutiveDashboard": ExecutiveDashboard,
     "ExecutiveSignIn": ExecutiveSignIn,
-    "ExecutiveVerifyOtp": ExecutiveVerifyOtp,
     "Home": Home,
     "NesaCalendar": NesaCalendar,
     "PayDues": PayDues,
@@ -90,13 +86,11 @@ export const PAGES = {
     "Splash": Splash,
     "StaffDashboard": StaffDashboard,
     "StaffSignIn": StaffSignIn,
-    "StaffVerifyOtp": StaffVerifyOtp,
     "StudentDashboard": StudentDashboard,
     "StudentProfileDetail": StudentProfileDetail,
     "StudentProfiles": StudentProfiles,
     "Suggestions": Suggestions,
     "UpdateProfile": UpdateProfile,
-    "VerifyOtp": VerifyOtp,
 }
 
 export const pagesConfig = {

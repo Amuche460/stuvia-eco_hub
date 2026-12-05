@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import useAccount from '@/hooks/useAccount';
+import { findByEmail } from '@/lib/portalAccount';
 import NesaLogo from '../components/NesaLogo';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -10,6 +12,7 @@ import { ArrowLeft, BookOpen, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function RegisterStaff() {
+  const { user } = useAccount();
   const [form, setForm] = useState({ full_name: '', email: '', department: '', phone: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -21,30 +24,23 @@ export default function RegisterStaff() {
 
     if (loading) return;
     setLoading(true);
-    let accountCreated = false;
     try {
-      const email = form.email.trim().toLowerCase();
-      const pattern = email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const existing = await base44.entities.Staff.filter({ email: { $regex: `(?i)^${pattern}$` } });
-      if (existing.length) { setError('This email is already registered. Sign in to receive a new code; no admin approval is needed.'); return; }
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      const expiry = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      const email = user.email.trim().toLowerCase();
+      const existing = await findByEmail('Staff', email);
+      if (existing) {
+        localStorage.setItem('nesa_staff_id', existing.id);
+        window.location.href = createPageUrl('StaffDashboard');
+        return;
+      }
       const staff = await base44.entities.Staff.create({
         ...form, full_name: form.full_name.trim(), email,
         department: form.department.trim(), phone: form.phone.trim(),
-        otp_code: otp, otp_expiry: expiry, is_verified: false,
+        is_verified: true,
       });
-      accountCreated = true;
-      localStorage.setItem('nesa_staff_pending_id', staff.id);
-      localStorage.setItem('nesa_staff_pending_email', email);
-      await base44.integrations.Core.SendEmail({
-        to: email,
-        subject: 'NESA Staff Portal - Verification Code',
-        body: `Hello ${form.full_name.trim()},\n\nYour NESA Staff Portal verification code is: ${otp}\n\nThis code expires in 10 minutes. Confirm your email to enter your portal immediately; no administrator approval is required.`,
-      });
-      window.location.href = createPageUrl('StaffVerifyOtp');
+      localStorage.setItem('nesa_staff_id', staff.id);
+      window.location.href = createPageUrl('StaffDashboard');
     } catch (e) {
-      setError(accountCreated ? 'Your account was created, but the email code could not be sent. Use Sign In to request another code.' : 'Could not register your staff account. Please try again.');
+      setError('Could not register your staff account. Please try again.');
     } finally { setLoading(false); }
   };
 
@@ -64,7 +60,7 @@ export default function RegisterStaff() {
               <BookOpen className="w-6 h-6 text-blue-600" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Staff Registration</h1>
-            <p className="text-gray-500 text-sm mt-1">For CU Economics department staff. Verify your email and access your portal immediately, no admin approval required.</p>
+            <p className="text-gray-500 text-sm mt-1">For CU Economics department staff. Your staff profile is linked to the email you logged in with.</p>
           </div>
 
           {error && (
@@ -79,8 +75,7 @@ export default function RegisterStaff() {
             </div>
             <div>
               <Label className="text-gray-700">Email *</Label>
-              <Input required type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                placeholder="your@email.com" className="mt-1 rounded-xl h-11" />
+              <Input type="email" value={user?.email || ''} readOnly className="mt-1 rounded-xl h-11 bg-gray-50 text-gray-500" />
             </div>
             <div>
               <Label className="text-gray-700">Department</Label>

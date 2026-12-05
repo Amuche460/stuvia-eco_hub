@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import { signOut } from '@/lib/portalAccount';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -52,8 +53,7 @@ export default function UpdateProfile() {
   const handleDeleteAccount = async () => {
     setDeleting(true);
     await base44.entities.Student.delete(student.id);
-    localStorage.removeItem('nesa_student_id');
-    window.location.href = createPageUrl('Home');
+    signOut();
   };
 
   const handleSave = async () => {
@@ -154,8 +154,8 @@ export default function UpdateProfile() {
 
             <div>
               <Label className="text-gray-700 text-sm">Email Address</Label>
-              <Input value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                placeholder="your@email.com" className="mt-1 rounded-xl h-11 border-gray-200" type="email" />
+              <Input value={form.email} readOnly className="mt-1 rounded-xl h-11 border-gray-200 bg-gray-50 text-gray-500" type="email" />
+              <p className="text-xs text-gray-400 mt-1">This is your login email and can't be changed here.</p>
             </div>
 
             <div>
