@@ -37,8 +37,8 @@ export default function StaffDashboard() {
       base44.entities.Staff.filter({ id: sid }),
       base44.entities.Student.filter(associationScope(), 'full_name'),
 
-      base44.entities.NesaNotification.list('-created_date', 20),
-      base44.entities.NesaEvent.list('event_date'),
+      base44.entities.NesaNotification.filter(associationScope(), '-created_date', 20),
+      base44.entities.NesaEvent.filter(associationScope(), 'event_date'),
     ]);
     if (!staffList.length) { window.location.href = createPageUrl('StaffSignIn'); return; }
     setStaff(staffList[0]);

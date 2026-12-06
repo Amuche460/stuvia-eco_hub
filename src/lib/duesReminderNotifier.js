@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { recordAssociation } from '@/lib/activeDepartment';
 
 /**
  * Automatically sends dues payment reminders (email + in-app) to students
@@ -34,6 +35,7 @@ export async function sendDuesReminders(students, payments) {
         title: '⚠️ Dues Payment Reminder',
         message: `Hi ${student.full_name}, your NESA dues for this session are still outstanding. Please log in to the portal and complete your payment to retain full access to NESA benefits.`,
         type: 'payment',
+        association: recordAssociation(student),
         student_id: student.id,
         is_read_by: [],
       });

@@ -31,6 +31,10 @@
         "type": "string"
       },
       "description": "Array of student IDs who have read this notification"
+    },
+    "association": {
+      "type": "string",
+      "description": "Departmental association the notification belongs to (nesa, nuasa, cupsa). Empty means NESA (legacy records)"
     }
   },
   "required": [

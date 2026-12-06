@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { recordAssociation } from '@/lib/activeDepartment';
 import { Bell, Mail, Users, CheckCircle, Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -31,6 +32,7 @@ export default function NotifyUnpaidPanel({ students, paidIds = [], session, loa
           title: '⚠️ Dues Payment Reminder',
           message: `Hi ${student.full_name}, your NESA dues for ${session} are still outstanding. Please log in to the portal and complete your payment to retain full access to NESA benefits.`,
           type: 'payment',
+          association: recordAssociation(student),
           student_id: student.id,
           is_read_by: [],
         });

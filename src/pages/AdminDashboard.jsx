@@ -415,7 +415,8 @@ export default function AdminDashboard() {
 
           <TabsContent value="announcements" className="mt-4">
             <div className="bg-white rounded-2xl border border-gray-100 p-5">
-              <AnnouncementBoard />
+              {department === 'all' && <p className="text-sm text-muted-foreground mb-3">Pick a department database above to post an announcement to that department.</p>}
+              <AnnouncementBoard department={department} />
             </div>
           </TabsContent>
 

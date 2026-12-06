@@ -52,6 +52,10 @@
       "type": "boolean",
       "default": false,
       "description": "Whether this event requires student registration/RSVP"
+    },
+    "association": {
+      "type": "string",
+      "description": "Departmental association hosting the event (nesa, nuasa, cupsa). Empty means NESA (legacy records)"
     }
   },
   "required": [

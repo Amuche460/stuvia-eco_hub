@@ -120,6 +120,7 @@ export default function CashReceiptPanel({ students = [], exec, onIssued }) {
             title: form.type === 'dues' ? 'Dues Payment Received ✅' : 'Donation Received 💛',
             message: `A cash ${form.type === 'dues' ? 'dues payment' : 'donation'} of ₦${amount.toLocaleString()} was recorded for you. Receipt: ${receiptNumber}`,
             type: 'payment',
+            association: getActiveDepartment().id,
             student_id: linkedStudent.id,
             is_read_by: [],
           });

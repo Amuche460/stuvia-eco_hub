@@ -137,6 +137,7 @@ export default function Donate() {
           title: 'Donation Received 💛',
           message: `Your donation of ₦${data.amount.toLocaleString()} to the Love Foundation has been verified. Receipt: ${receiptNumber}`,
           type: 'payment',
+          association: recordAssociation(student),
           student_id: student.id,
           is_read_by: [],
         });

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { associationScope } from '@/lib/activeDepartment';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { Megaphone, ExternalLink } from 'lucide-react';
@@ -16,7 +17,7 @@ export default function AnnouncementFeed({ studentLevel }) {
   const [announcements, setAnnouncements] = useState([]);
 
   useEffect(() => {
-    base44.entities.NesaAnnouncement.list('-created_date', 10).then(data => {
+    base44.entities.NesaAnnouncement.filter(associationScope(), '-created_date', 10).then(data => {
       // Filter by level if applicable
       const filtered = data.filter(a =>
         !a.target_levels || a.target_levels.length === 0 || a.target_levels.includes(studentLevel)

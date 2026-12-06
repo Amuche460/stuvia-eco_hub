@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { recordAssociation } from '@/lib/activeDepartment';
 import { sendReceiptEmail } from '../../lib/sendReceiptEmail';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -71,6 +72,7 @@ export default function PaymentTable({ payments, onRefresh }) {
       title: `Payment Verified ✅`,
       message: `Your ${payment.type === 'dues' ? 'dues' : 'donation'} payment of ₦${payment.amount?.toLocaleString()} has been verified.`,
       type: 'payment',
+      association: recordAssociation(payment),
       student_id: payment.student_id,
       is_read_by: [],
     });

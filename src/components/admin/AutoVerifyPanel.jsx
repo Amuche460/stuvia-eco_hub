@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { recordAssociation } from '@/lib/activeDepartment';
 import { sendReceiptEmail } from '../../lib/sendReceiptEmail';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -74,6 +75,7 @@ export default function AutoVerifyPanel({ payments, onRefresh }) {
         title: 'Dues Payment Verified ✅',
         message: `Your dues payment of ₦${payment.amount?.toLocaleString()} has been verified. Receipt: ${receiptNumber}`,
         type: 'payment',
+        association: recordAssociation(payment),
         student_id: payment.student_id,
         is_read_by: [],
       });

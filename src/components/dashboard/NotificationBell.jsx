@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
+import { associationScope } from '@/lib/activeDepartment';
 import { Bell, X, Calendar, CreditCard, Megaphone, Info, Volume2, VolumeX } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO, differenceInHours } from 'date-fns';
@@ -69,7 +70,7 @@ export default function NotificationBell({ studentId }) {
 
   const checkUpcomingEvents = async () => {
     try {
-      const events = await base44.entities.NesaEvent.list('event_date', 50);
+      const events = await base44.entities.NesaEvent.filter(associationScope(), 'event_date', 50);
       const now = new Date();
       events.forEach(ev => {
         if (!ev.event_date || checkedEventsRef.current.has(ev.id)) return;
@@ -87,7 +88,7 @@ export default function NotificationBell({ studentId }) {
   };
 
   const loadNotifications = async () => {
-    const all = await base44.entities.NesaNotification.list('-created_date', 30);
+    const all = await base44.entities.NesaNotification.filter(associationScope(), '-created_date', 30);
     // Payment notifications are always personal — only show to the owner.
     // Announcements, events, and general can be broadcasts (no student_id) or personal.
     const relevant = all.filter(n => {

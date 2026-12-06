@@ -143,6 +143,7 @@ export default function PayDues() {
           title: 'Dues Payment Verified ✅',
           message: `Your dues payment of ₦${data.amount.toLocaleString()} has been verified. Receipt: ${receiptNumber}`,
           type: 'payment',
+          association: recordAssociation(student),
           student_id: student.id,
           is_read_by: [],
         });

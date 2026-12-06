@@ -36,6 +36,10 @@
         "type": "string"
       },
       "description": "Which levels to show to (empty = all)"
+    },
+    "association": {
+      "type": "string",
+      "description": "Departmental association the announcement belongs to (nesa, nuasa, cupsa). Empty means NESA (legacy records)"
     }
   },
   "required": [

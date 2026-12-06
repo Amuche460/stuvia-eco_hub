@@ -30,7 +30,7 @@ import AcademicSessionFilter from '@/components/payments/AcademicSessionFilter';
 import FinancialRecordStatus from '@/components/payments/FinancialRecordStatus';
 import DashboardSearchFields from '@/components/executive/DashboardSearchFields';
 import useDashboardStudents from '@/hooks/useDashboardStudents';
-import { associationScope } from '@/lib/activeDepartment';
+import { associationScope, getActiveDepartment } from '@/lib/activeDepartment';
 import { dashboardSearch, levelFromSearch } from '@/lib/dashboardSearch';
 
 // Only the General Secretary can post announcements
@@ -128,7 +128,7 @@ export default function ExecutiveDashboard() {
     const canViewDues = DUES_VIEWER_POSTS.includes(execData.post);
 
     const [anns, suggs, studs] = await Promise.all([
-      base44.entities.NesaAnnouncement.list('-created_date'),
+      base44.entities.NesaAnnouncement.filter(associationScope(), '-created_date'),
       base44.entities.Suggestion.filter(associationScope(), '-created_date'),
       canViewDues ? base44.entities.Student.filter(associationScope(), { sort: 'full_name', limit: 1000 }).then(p => p.items) : Promise.resolve([]),
 
@@ -194,6 +194,7 @@ export default function ExecutiveDashboard() {
     setSaving(true);
     await base44.entities.NesaAnnouncement.create({
       ...annForm,
+      association: getActiveDepartment().id,
       posted_by: exec.post,
       posted_by_name: exec.full_name,
     });
@@ -201,6 +202,7 @@ export default function ExecutiveDashboard() {
       title: `New Announcement: ${annForm.title}`,
       message: `${exec.post} has posted: "${annForm.title}"`,
       type: 'announcement',
+      association: getActiveDepartment().id,
       is_read_by: [],
     });
     setAnnForm({ title: '', content: '', type: 'announcement' });
@@ -216,6 +218,7 @@ export default function ExecutiveDashboard() {
     setSaving(true);
     await base44.entities.NesaAnnouncement.create({
       title: pollForm.title,
+      association: getActiveDepartment().id,
       content: pollForm.content || `Fill out this form/poll posted by ${exec.post}`,
       type: 'form_poll',
       form_url: pollForm.form_url,
@@ -226,6 +229,7 @@ export default function ExecutiveDashboard() {
       title: `New Form/Poll: ${pollForm.title}`,
       message: `${exec.post} has posted a new form or poll. Click to participate.`,
       type: 'announcement',
+      association: getActiveDepartment().id,
       is_read_by: [],
     });
     setPollForm({ title: '', content: '', form_url: '' });

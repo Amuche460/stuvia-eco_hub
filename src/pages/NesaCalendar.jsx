@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import { associationScope, getActiveDepartment } from '@/lib/activeDepartment';
 import NesaLogo from '../components/NesaLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -98,7 +99,7 @@ export default function NesaCalendar() {
   };
 
   const loadEvents = async () => {
-    const evts = await base44.entities.NesaEvent.list('event_date');
+    const evts = await base44.entities.NesaEvent.filter(associationScope(), 'event_date');
     setEvents(evts);
     setLoading(false);
   };
@@ -115,10 +116,11 @@ export default function NesaCalendar() {
   const handleSave = async () => {
     if (!isAdmin || !form.title || !form.event_date) return;
     setSaving(true);
-    const newEvent = await base44.entities.NesaEvent.create(form);
+    const newEvent = await base44.entities.NesaEvent.create({ ...form, association: getActiveDepartment().id });
     // Also create a notification
     await base44.entities.NesaNotification.create({
       title: `New Event: ${form.title}`,
+      association: getActiveDepartment().id,
       message: `${form.team} has scheduled "${form.title}" on ${format(parseISO(form.event_date), 'MMMM d, yyyy')}${form.location ? ` at ${form.location}` : ''}.`,
       type: 'event',
       is_read_by: [],

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { associationScope } from '@/lib/activeDepartment';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,7 +19,8 @@ const TYPE_LABELS = {
   form_poll: { label: 'Form/Poll', color: 'bg-amber-100 text-amber-700' },
 };
 
-export default function AnnouncementBoard() {
+// department: 'all' shows every department's posts; posting needs one department picked
+export default function AnnouncementBoard({ department = 'all' }) {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -34,12 +36,13 @@ export default function AnnouncementBoard() {
   });
 
   const load = async () => {
-    const data = await base44.entities.NesaAnnouncement.list('-created_date', 50);
+    const query = department === 'all' ? {} : associationScope(department);
+    const data = await base44.entities.NesaAnnouncement.filter(query, '-created_date', 50);
     setAnnouncements(data);
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [department]);
 
   const toggleLevel = (level) => {
     setForm(f => ({
@@ -66,6 +69,7 @@ export default function AnnouncementBoard() {
       posted_by_name: form.posted_by_name,
       form_url: form.form_url || undefined,
       target_levels: form.target_levels,
+      association: department,
     });
 
     // Push notification to students
@@ -73,6 +77,7 @@ export default function AnnouncementBoard() {
       title: `📢 ${form.title}`,
       message: form.content.length > 100 ? form.content.substring(0, 100) + '...' : form.content,
       type: 'announcement',
+      association: department,
       is_read_by: [],
     });
 
@@ -99,6 +104,8 @@ export default function AnnouncementBoard() {
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
+          disabled={department === 'all'}
+          title={department === 'all' ? 'Pick a department database above to post' : undefined}
           size="sm"
           className="bg-blue-600 hover:bg-blue-700 rounded-xl"
         >
