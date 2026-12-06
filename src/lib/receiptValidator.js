@@ -1,12 +1,11 @@
 import { base44 } from '@/api/base44Client';
+import { getDepartmentById, recordAssociation } from '@/lib/activeDepartment';
 
-const NESA_ACCOUNT_NUMBER = '0520003964';
 // Accepted short forms of the destination bank. Matching is done on a
 // normalized string (letters and digits only) so that "Covenant Microfinance
 // Bank", "Covenant MFB", "CMFB" and a truncated "Coven Microfinance Bank"
 // all resolve to the same bank instead of failing a valid receipt.
 const NESA_BANK_ALIASES = ['coven', 'cmfb'];
-const MIN_DUES = 6000;
 const MIN_DONATION = 100;
 const DATE_WINDOW_DAYS = 60;
 
@@ -42,7 +41,10 @@ export async function validateReceipt(fileUrl, student, paymentType = 'dues') {
   const data = response || {};
   const errors = [];
   const isDonation = paymentType === 'donation';
-  const minAmount = isDonation ? MIN_DONATION : MIN_DUES;
+  // Each department's receipts are checked against that department's own account
+  const dept = getDepartmentById(recordAssociation(student));
+  const NESA_ACCOUNT_NUMBER = dept.accountNumber;
+  const minAmount = isDonation ? MIN_DONATION : dept.minDues;
   const isFSApproved = data.has_fs_approval === true;
 
   // 1. Amount check
@@ -75,14 +77,10 @@ export async function validateReceipt(fileUrl, student, paymentType = 'dues') {
 
   // 3. Beneficiary check — must be NIGERIAN ECONOMIC STUDENT ASSOSIATI
   const acctName = (data.account_name || '').toLowerCase();
-  const hasBeneficiary =
-    acctName.includes('nigerian') &&
-    acctName.includes('economic') &&
-    acctName.includes('student') &&
-    (acctName.includes('assoc') || acctName.includes('assos'));
+  const hasBeneficiary = dept.beneficiaryKeywords.every(word => acctName.includes(word));
   if (!hasBeneficiary) {
     errors.push(
-      `Beneficiary must be "NIGERIAN ECONOMIC STUDENT ASSOSIATI". Detected: "${data.account_name || 'not found'}".`
+      `Beneficiary must be "${dept.accountName}". Detected: "${data.account_name || 'not found'}".`
     );
   }
 
@@ -90,7 +88,7 @@ export async function validateReceipt(fileUrl, student, paymentType = 'dues') {
   //    Paper receipts approved by the Financial Secretary are no longer accepted
   if (isFSApproved) {
     errors.push(
-      'Paper receipts stamped or signed by the Financial Secretary are no longer accepted. Please pay by bank transfer to the NESA account and upload that receipt.'
+      'Paper receipts stamped or signed by the Financial Secretary are no longer accepted. Please pay by bank transfer to the ${dept.shortCode} account and upload that receipt.'
     );
   }
   const bank = (data.bank_name || '').toLowerCase().replace(/[^a-z0-9]/g, '');

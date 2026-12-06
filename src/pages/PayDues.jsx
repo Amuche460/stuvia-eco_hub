@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { recordAssociation } from '@/lib/activeDepartment';
+import { recordAssociation, getActiveDepartment } from '@/lib/activeDepartment';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -14,10 +14,11 @@ import ReceiptCard from '../components/receipt/ReceiptCard';
 import { checkStudentLevel } from '../lib/studentLevel';
 import { academicSession, findDuesReceipt, reserveDuesReceipt, releaseDuesReceipt, duplicateDuesMessage } from '@/lib/duesCycle';
 
-const NESA_ACCOUNT = '0520003964';
 const NESA_BANK = 'Covenant Microfinance Bank (CMFB)';
 
 export default function PayDues() {
+  const dept = getActiveDepartment();
+  const NESA_ACCOUNT = dept.accountNumber;
   const { toast } = useToast();
   const [student, setStudent] = useState(null);
   const [file, setFile] = useState(null);
@@ -111,7 +112,7 @@ export default function PayDues() {
       }
 
       // 3. Create verified payment record
-      const receiptNumber = `NESA-${Date.now().toString().slice(-8)}`;
+      const receiptNumber = `${dept.shortCode}-${Date.now().toString().slice(-8)}`;
       const created = await base44.entities.Payment.create({
         student_id: student.id,
         student_name: student.full_name,
@@ -214,7 +215,7 @@ export default function PayDues() {
             <div className="bg-emerald-100 rounded-2xl p-3 w-fit mx-auto mb-3">
               <Upload className="w-6 h-6 text-emerald-600" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Pay NESA Dues</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Pay {dept.shortCode} Dues</h1>
             <p className="text-gray-500 text-sm mt-1">Upload your payment receipt for instant verification</p>
           </div>
 
@@ -227,8 +228,8 @@ export default function PayDues() {
 
           {/* Bank Details */}
           <div className="bg-gradient-to-r from-emerald-700 to-emerald-800 rounded-2xl p-5 text-white mb-6 shadow-lg">
-            <p className="text-emerald-200 text-xs tracking-wider uppercase mb-2">Pay to this NESA Account</p>
-            <p className="font-bold text-base mb-1">Nigerian Economic Students Association</p>
+            <p className="text-emerald-200 text-xs tracking-wider uppercase mb-2">Pay to this {dept.shortCode} Account</p>
+            <p className="font-bold text-base mb-1">{dept.associationName}</p>
             <p className="text-emerald-200 text-sm mb-3">{NESA_BANK}</p>
             <div className="flex items-center justify-between bg-white/10 rounded-xl p-3">
               <div>
@@ -243,7 +244,7 @@ export default function PayDues() {
               </button>
             </div>
             <p className="text-emerald-200 text-xs mt-3">
-              Make the beneficiary <span className="font-semibold text-white">NIGERIAN ECONOMIC STUDENT ASSOSIATI</span>.
+              Make the beneficiary <span className="font-semibold text-white">{dept.accountName}</span>.
             </p>
           </div>
 
@@ -253,9 +254,9 @@ export default function PayDues() {
               <Shield className="w-3.5 h-3.5 text-emerald-600" /> Your receipt must pass these checks:
             </p>
             <ul className="text-xs text-gray-500 space-y-1.5">
-              <li>• Amount ≥ ₦6,000</li>
+              <li>• Amount ≥ ₦{dept.minDues.toLocaleString()}</li>
               <li>• Date is within the last 2 months</li>
-              <li>• Beneficiary is "NIGERIAN ECONOMIC STUDENT ASSOSIATI"</li>
+              <li>• Beneficiary is "{dept.accountName}"</li>
               <li>• Bank transfer: paid to Covenant MFB, account {NESA_ACCOUNT}</li>
               <li>• Payments from parents or other senders are accepted</li>
             </ul>
