@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { signOut } from '@/lib/portalAccount';
 import NesaLogo from '../components/NesaLogo';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -46,7 +45,10 @@ export default function StaffDashboard() {
     setLoading(false);
   };
 
-  const handleLogout = signOut;
+  const handleLogout = () => {
+    localStorage.removeItem('nesa_staff_id');
+    window.location.href = createPageUrl('Home');
+  };
 
   const levelStats = ['100','200','300','400'].map(lvl => ({
     level: lvl,

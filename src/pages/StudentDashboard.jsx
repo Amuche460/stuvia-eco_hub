@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { signOut } from '@/lib/portalAccount';
 import NesaLogo from '../components/NesaLogo';
 import ReceiptCard from '../components/receipt/ReceiptCard';
 import PullToRefresh from '../components/PullToRefresh';
@@ -69,7 +68,10 @@ export default function StudentDashboard() {
     setPayments(allPayments);
   }, []);
 
-  const handleLogout = signOut;
+  const handleLogout = () => {
+    localStorage.removeItem('nesa_student_id');
+    window.location.href = createPageUrl('Home');
+  };
 
   if (loading) {
     return (

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { signOut } from '@/lib/portalAccount';
 import NesaLogo from '../components/NesaLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -156,7 +155,12 @@ export default function ExecutiveDashboard() {
   const studentUpdated = (updated) => { setStudents(prev => prev.map(s => s.id === updated.id ? updated : s)); studentRecords.refresh(); };
   const studentDeleted = (id) => { setStudents(prev => prev.filter(s => s.id !== id)); setSelectedIds(prev => prev.filter(x => x !== id)); studentRecords.refresh(); };
 
-  const handleLogout = signOut;
+  const handleLogout = () => {
+    localStorage.removeItem('nesa_executive_id');
+    localStorage.removeItem('nesa_student_id');
+    localStorage.removeItem('nesa_is_admin');
+    window.location.href = createPageUrl('Home');
+  };
 
   const toggleSelect = (id) =>
     setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);

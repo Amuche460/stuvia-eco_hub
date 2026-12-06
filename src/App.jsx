@@ -11,11 +11,6 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { AnimatePresence, motion } from 'framer-motion';
 import Elections from './pages/Elections';
 import ElectionAdmin from './pages/ElectionAdmin';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Mfa from './pages/Mfa';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -83,11 +78,6 @@ const AuthenticatedApp = () => {
           ))}
           <Route path="/Elections" element={<LayoutWrapper currentPageName="Elections"><Elections /></LayoutWrapper>} />
           <Route path="/ElectionAdmin" element={<LayoutWrapper currentPageName="ElectionAdmin"><ElectionAdmin /></LayoutWrapper>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/mfa" element={<Mfa />} />
           <Route path="*" element={<PageNotFound />} />
         </Routes>
       </motion.div>
