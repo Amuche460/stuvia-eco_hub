@@ -113,10 +113,10 @@ export default function ExecutiveDashboard() {
     } else {
       let matchingStudents = [];
       if (execData.reg_no) {
-        matchingStudents = await base44.entities.Student.filter({ reg_no: execData.reg_no });
+        matchingStudents = await base44.entities.Student.filter({ reg_no: execData.reg_no, ...associationScope() });
       }
       if (matchingStudents.length === 0 && execData.matric_no) {
-        matchingStudents = await base44.entities.Student.filter({ matric_no: execData.matric_no });
+        matchingStudents = await base44.entities.Student.filter({ matric_no: execData.matric_no, ...associationScope() });
       }
       if (matchingStudents.length > 0) {
         await base44.entities.Executive.update(execData.id, { student_id: matchingStudents[0].id });
@@ -129,7 +129,7 @@ export default function ExecutiveDashboard() {
 
     const [anns, suggs, studs] = await Promise.all([
       base44.entities.NesaAnnouncement.list('-created_date'),
-      base44.entities.Suggestion.list('-created_date'),
+      base44.entities.Suggestion.filter(associationScope(), '-created_date'),
       canViewDues ? base44.entities.Student.filter(associationScope(), { sort: 'full_name', limit: 1000 }).then(p => p.items) : Promise.resolve([]),
 
     ]);

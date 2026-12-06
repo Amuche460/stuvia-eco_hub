@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, LogIn, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { getActiveDepartment, getDepartmentById, recordAssociation } from '@/lib/activeDepartment';
+import { getActiveDepartment, associationScope } from '@/lib/activeDepartment';
 
 export default function SignIn() {
   const dept = getActiveDepartment();
@@ -21,22 +21,16 @@ export default function SignIn() {
     setLoading(true);
     setError('');
 
-    const students = await base44.entities.Student.filter({ reg_no: regNo.trim() });
+    // Each department has its own student database
+    const students = await base44.entities.Student.filter({ reg_no: regNo.trim(), ...associationScope(dept.id) });
 
     if (students.length === 0) {
-      setError('No account found with this registration number. Please register first.');
+      setError(`No ${dept.shortCode} account found with this registration number. Please register first.`);
       setLoading(false);
       return;
     }
 
     const student = students[0];
-
-    if (recordAssociation(student) !== dept.id) {
-      const home = getDepartmentById(recordAssociation(student));
-      setError(`This account belongs to the ${home.shortCode} portal. Switch to ${home.name} from the home screen to sign in.`);
-      setLoading(false);
-      return;
-    }
 
     // Check graduation expiry — block access from November of graduation year
     if (student.graduation_year) {

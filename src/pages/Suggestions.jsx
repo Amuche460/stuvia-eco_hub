@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { recordAssociation, getActiveDepartment } from '@/lib/activeDepartment';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -40,6 +41,7 @@ export default function Suggestions() {
     base44.entities.Suggestion.create({
       student_id: anonymous ? '' : student?.id,
       student_name: anonymous ? 'Anonymous' : student?.full_name,
+      association: student ? recordAssociation(student) : getActiveDepartment().id,
       team,
       subject,
       message,

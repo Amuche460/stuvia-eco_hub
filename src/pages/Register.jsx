@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import MobileSelect from '@/components/MobileSelect';
 import { UserPlus, ArrowLeft, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { getActiveDepartment, isMatricAllowed, matricRuleText } from '@/lib/activeDepartment';
+import { getActiveDepartment, isMatricAllowed, matricRuleText, associationScope } from '@/lib/activeDepartment';
 
 const LEVEL_OPTIONS = [
   { value: '100', label: '100 Level' },
@@ -39,7 +39,7 @@ export default function Register() {
     }
 
     // Check if reg_no already exists
-    const existing = await base44.entities.Student.filter({ reg_no: form.reg_no });
+    const existing = await base44.entities.Student.filter({ reg_no: form.reg_no, ...associationScope(dept.id) });
     if (existing.length > 0) {
       setError('A student with this registration number already exists. Please sign in instead.');
       setLoading(false);

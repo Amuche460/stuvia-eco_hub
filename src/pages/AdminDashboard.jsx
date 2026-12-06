@@ -14,6 +14,8 @@ import PaymentTable from '../components/admin/PaymentTable';
 import SuggestionsList from '../components/admin/SuggestionsList';
 import NotifyUnpaidPanel from '../components/admin/NotifyUnpaidPanel';
 import ExportPaymentsButton from '../components/admin/ExportPaymentsButton';
+import DepartmentFilter from '@/components/admin/DepartmentFilter';
+import { recordAssociation } from '@/lib/activeDepartment';
 import { sendDuesReminders } from '@/lib/duesReminderNotifier';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -39,13 +41,17 @@ const LEVEL_COLORS = {
 export default function AdminDashboard() {
   const { user, isLoadingAuth } = useAuth();
   const [session, setSession] = useState(academicSession);
-  const [students, setStudents] = useState([]);
-  const [suggestions, setSuggestions] = useState([]);
+  const [department, setDepartment] = useState('all');
+  const [allStudents, setStudents] = useState([]);
+  const [allSuggestions, setSuggestions] = useState([]);
+  const inDepartment = r => department === 'all' || recordAssociation(r) === department;
+  const students = allStudents.filter(inDepartment);
+  const suggestions = allSuggestions.filter(inDepartment);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterLevel, setFilterLevel] = useState('all');
-  const records = useFinancialRecords(session, { status: filterStatus, type: filterType, level: filterLevel }, user?.role === 'admin');
+  const records = useFinancialRecords(session, { status: filterStatus, type: filterType, level: filterLevel, association: department }, user?.role === 'admin');
   const payments = records.payments;
 
   const loadData = async () => {
@@ -57,7 +63,7 @@ export default function AdminDashboard() {
     setSuggestions(sug);
     setLoading(false);
     sendBirthdayEmails(s);
-    const paidDues = await allPaymentPages(sessionPaymentQuery(academicSession(), { status: 'verified', type: 'dues' }), { fields: ['student_id', 'type', 'status'] });
+    const paidDues = await allPaymentPages(sessionPaymentQuery(academicSession(), { status: 'verified', type: 'dues', association: 'all' }), { fields: ['student_id', 'type', 'status'] });
     sendDuesReminders(s, paidDues);
   };
 
@@ -186,8 +192,11 @@ export default function AdminDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <AcademicSessionFilter value={session} onChange={setSession} />
-          <ExportPaymentsButton session={session} />
+          <div className="flex flex-wrap items-end gap-4">
+            <DepartmentFilter value={department} onChange={setDepartment} />
+            <AcademicSessionFilter value={session} onChange={setSession} />
+          </div>
+          <ExportPaymentsButton session={session} filters={{ association: department }} />
         </div>
         <FinancialRecordStatus records={records} />
         {/* Stats */}
@@ -400,7 +409,7 @@ export default function AdminDashboard() {
 
           <TabsContent value="autoverify" className="mt-4">
             <div className="bg-white rounded-2xl border border-gray-100 p-5">
-              <AutoVerifyPanel key={session} session={session} onRefresh={refreshFinance} />
+              <AutoVerifyPanel key={`${session}-${department}`} session={session} association={department} onRefresh={refreshFinance} />
             </div>
           </TabsContent>
 

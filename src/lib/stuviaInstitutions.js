@@ -66,9 +66,9 @@ export const UNIVERSITIES = [
 const PALETTES = {
   emerald: { 50: '236 253 245', 100: '209 250 229', 200: '167 243 208', 300: '110 231 183', 400: '52 211 153', 500: '16 185 129', 600: '5 150 105', 700: '4 120 87', 800: '6 95 70', 900: '6 78 59', 950: '2 44 34' },
   // NUASA logo navy (#0e2a52)
-  navy: { 50: '240 244 250', 100: '219 228 241', 200: '184 201 226', 300: '138 163 204', 400: '87 118 168', 500: '52 84 138', 600: '33 64 115', 700: '22 52 98', 800: '14 42 82', 900: '10 31 62', 950: '6 19 40' },
-  // CUPSA logo sage green (#a2be8a)
-  sage: { 50: '244 249 238', 100: '228 241 214', 200: '204 228 180', 300: '178 214 142', 400: '162 190 138', 500: '122 176 82', 600: '96 148 58', 700: '74 120 44', 800: '58 96 36', 900: '45 74 30', 950: '25 42 16' },
+  navy: { 50: '239 246 255', 100: '219 234 254', 200: '191 219 254', 300: '147 197 253', 400: '96 165 250', 500: '37 117 220', 600: '26 95 190', 700: '18 72 156', 800: '14 55 122', 900: '12 42 92', 950: '8 26 58' },
+  // CUPSA logo lemon green
+  sage: { 50: '247 254 231', 100: '236 252 203', 200: '217 249 157', 300: '190 242 100', 400: '163 230 53', 500: '140 200 25', 600: '118 175 20', 700: '101 155 15', 800: '80 125 15', 900: '60 95 18', 950: '30 50 6' },
 };
 
 // Bright accent palettes ("spark" classes) that pair with each main colour
@@ -97,6 +97,9 @@ export const COVENANT_DEPARTMENTS = [
     accent: ACCENTS.amber,
     logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/84f11a8f1_ChatGPTImageSep17202612_24_39PM.png',
     matricCodes: ['AF'],
+    bankName: 'Covenant MFB',
+    accountNumber: '0520003964',
+    tagline: 'Download your NESA receipts, donate to the Love Foundation, and share feedback — all in one secure portal.',
     execSecretCode: 'STUVIA_ECOHUB',
     isReady: true,
   },
@@ -114,6 +117,9 @@ export const COVENANT_DEPARTMENTS = [
     accent: ACCENTS.gold,
     logoUrl: 'https://base44.app/api/apps/6998637834968a098c6b2721/files/mp/public/6998637834968a098c6b2721/46651c6c907862e24c8c37281083fbdc_nuasa-logo.jpg',
     matricCodes: ['AA'],
+    bankName: '',
+    accountNumber: '',
+    tagline: 'Download your NUASA receipts, pay departmental dues, and share feedback — all in one secure portal.',
     execSecretCode: 'STUVIA_NUASA',
     isReady: true,
   },
@@ -131,6 +137,9 @@ export const COVENANT_DEPARTMENTS = [
     accent: ACCENTS.coral,
     logoUrl: 'https://media.base44.com/images/public/6998637834968a098c6b2721/e05127455e45091a832a6b12256bdf32_IMG-20261103-WA0000.jpg',
     matricCodes: ['BB'],
+    bankName: '',
+    accountNumber: '',
+    tagline: 'Download your CUPSA receipts, pay departmental dues, and share feedback — all in one secure portal.',
     execSecretCode: 'STUVIA_CUPSA',
     isReady: true,
   },

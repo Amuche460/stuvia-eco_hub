@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { recordAssociation } from '@/lib/activeDepartment';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -109,6 +110,7 @@ export default function Donate() {
         student_level: student.level,
         student_reg_no: student.reg_no,
         student_matric_no: student.matric_no || '',
+        association: recordAssociation(student),
         type: 'donation',
         academic_session: academicSession(),
         amount: data.amount,

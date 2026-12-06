@@ -22,6 +22,10 @@
       "type": "string",
       "description": "Student matric number"
     },
+    "association": {
+      "type": "string",
+      "description": "Departmental association the payment belongs to (nesa, nuasa, cupsa). Empty means NESA (legacy records)"
+    },
     "academic_session": {
       "type": "string",
       "description": "September-to-August dues cycle, e.g. 2026/2027"

@@ -1,9 +1,16 @@
 import { base44 } from '@/api/base44Client';
 import { academicSession } from '@/lib/duesCycle';
+import { associationScope } from '@/lib/activeDepartment';
+
+// Keeps payment queries inside one department. association: undefined = the active
+// department, a department id = that department, 'all' = every department (owner only).
+function withAssociation({ association, ...rest }) {
+  return association === 'all' ? rest : { ...rest, ...associationScope(association) };
+}
 
 export function sessionPaymentQuery(session, extra = {}) {
   const start = Number(session.split('/')[0]);
-  return { $and: [extra, { $or: [
+  return { $and: [withAssociation(extra), { $or: [
     { academic_session: session },
     { $and: [
       { $or: [{ academic_session: { $exists: false } }, { academic_session: '' }, { academic_session: null }] },
@@ -12,8 +19,9 @@ export function sessionPaymentQuery(session, extra = {}) {
   ] }] };
 }
 
-export function paymentFilters({ status, type, level, search, studentId } = {}) {
+export function paymentFilters({ status, type, level, search, studentId, association } = {}) {
   const query = {};
+  if (association) query.association = association;
   if (status && status !== 'all') query.status = status;
   if (type && type !== 'all') query.type = type;
   if (level && level !== 'all') query.student_level = level;

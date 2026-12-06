@@ -80,7 +80,7 @@ export default function RegisterExecutive() {
     }
 
     // Find matching student record
-    const students = await base44.entities.Student.filter({ reg_no: form.reg_no });
+    const students = await base44.entities.Student.filter({ reg_no: form.reg_no, ...associationScope(dept.id) });
     let studentId = '';
     if (students.length > 0) {
       const match = students.find(s => s.email === form.email);

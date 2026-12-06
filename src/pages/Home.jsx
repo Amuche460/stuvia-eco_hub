@@ -7,7 +7,6 @@ import GatewayAuthStep from '@/components/gateway/GatewayAuthStep';
 import FindInstitutionStep from '@/components/gateway/FindInstitutionStep';
 import RequestInstitutionStep from '@/components/gateway/RequestInstitutionStep';
 import SelectDepartmentStep from '@/components/gateway/SelectDepartmentStep';
-import DepartmentHub from '@/components/gateway/DepartmentHub';
 import NesaEcoHub from '@/components/gateway/NesaEcoHub';
 import { applyDepartmentTheme, getDepartmentById } from '@/lib/activeDepartment';
 
@@ -89,15 +88,7 @@ export default function Home() {
 
   // Once a department is selected under Covenant University, load that department's hub
   if (department) {
-    if (department.id === 'nesa') {
-      return <NesaEcoHub onSwitchDepartment={handleSwitchDepartment} />;
-    }
-    return (
-      <DepartmentHub
-        department={getDepartmentById(department.id)}
-        onSwitchDepartment={handleSwitchDepartment}
-      />
-    );
+    return <NesaEcoHub department={getDepartmentById(department.id)} onSwitchDepartment={handleSwitchDepartment} />;
   }
 
   return (

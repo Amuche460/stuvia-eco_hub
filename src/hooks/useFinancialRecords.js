@@ -5,7 +5,10 @@ import { sessionPaymentQuery, paymentFilters, allPaymentPages } from '@/lib/sess
 export default function useFinancialRecords(session, filters = {}, enabled = true) {
   const client = useQueryClient();
   const query = sessionPaymentQuery(session, paymentFilters(filters));
-  const scope = filters.studentId ? { student_id: filters.studentId } : {};
+  const scope = {
+    ...(filters.studentId ? { student_id: filters.studentId } : {}),
+    ...(filters.association ? { association: filters.association } : {}),
+  };
   const base = sessionPaymentQuery(session, scope);
   const list = useInfiniteQuery({
     queryKey: ['session-payments', session, filters], enabled,

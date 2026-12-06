@@ -8,7 +8,9 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 
-export default function NesaEcoHub({ onSwitchDepartment }) {
+// Portal home shared by every department; "emerald" classes take the department's colour
+export default function NesaEcoHub({ department, onSwitchDepartment }) {
+  const isNesa = department.id === 'nesa';
   const [student, setStudent] = useState(null);
 
   useEffect(() => {
@@ -23,8 +25,10 @@ export default function NesaEcoHub({ onSwitchDepartment }) {
   const features = [
     { icon: Shield, title: 'Secure Payments', desc: 'Bank transfer with proof verification', color: 'emerald' },
     { icon: Receipt, title: 'Instant Receipts', desc: 'Auto-generated downloadable receipts', color: 'blue' },
-    { icon: Heart, title: 'Love Foundation', desc: 'Donate to welfare initiatives', color: 'rose' },
-    { icon: MessageSquare, title: 'Feedback Portal', desc: 'Send suggestions to NESA teams', color: 'amber' },
+    isNesa
+      ? { icon: Heart, title: 'Love Foundation', desc: 'Donate to welfare initiatives', color: 'rose' }
+      : { icon: Users, title: 'Executive Portal', desc: 'Tools for your association executives', color: 'rose' },
+    { icon: MessageSquare, title: 'Feedback Portal', desc: `Send suggestions to ${department.shortCode} teams`, color: 'amber' },
   ];
 
   const colorMap = {
@@ -35,7 +39,7 @@ export default function NesaEcoHub({ onSwitchDepartment }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-teal-50 via-white to-amber-50/30 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 transition-colors duration-200">
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-amber-50/30 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 transition-colors duration-200">
       {/* Header */}
       <header className="sticky top-0 pt-safe bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-emerald-100 dark:border-gray-800 z-50">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
@@ -48,7 +52,7 @@ export default function NesaEcoHub({ onSwitchDepartment }) {
               title="Switch University or Department"
             >
               <Building2 className="w-3 h-3" />
-              <span className="hidden sm:inline">Covenant Univ ·</span> NESA
+              <span className="hidden sm:inline">Covenant Univ ·</span> {department.shortCode}
               <span className="text-emerald-600 dark:text-emerald-400 underline ml-0.5">Switch</span>
             </button>
           </div>
@@ -85,15 +89,15 @@ export default function NesaEcoHub({ onSwitchDepartment }) {
         >
           <div className="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
             <Users className="w-4 h-4" />
-            Covenant University · Nigerian Economic Students Association
+            Covenant University · {department.associationName}
           </div>
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-gray-100 leading-tight mb-4">
-            Dues & Donations,
+            {isNesa ? 'Dues & Donations,' : `${department.shortCode} Dues & Receipts,`}
             <br />
             <span className="text-emerald-700">Made Simple.</span>
           </h1>
           <p className="text-gray-500 dark:text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
-            Download your NESA receipts, donate to the Love Foundation, and share feedback — all in one secure portal.
+            {department.tagline}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center flex-wrap">
             <Link to={createPageUrl('Register')}>
@@ -135,17 +139,21 @@ export default function NesaEcoHub({ onSwitchDepartment }) {
           className="bg-gradient-to-r from-emerald-700 to-emerald-800 rounded-3xl p-8 md:p-10 text-white text-center shadow-xl shadow-emerald-200"
         >
           <p className="text-emerald-200 text-sm font-medium tracking-widest uppercase mb-2">Payment Account</p>
-          <p className="text-2xl md:text-3xl font-bold mb-2">Nigerian Economic Students Association</p>
-          <div className="flex items-center justify-center gap-3 mt-4">
-            <div className="bg-white/10 backdrop-blur rounded-xl px-5 py-3">
-              <p className="text-emerald-200 text-xs mb-1">Bank</p>
-              <p className="font-bold">Covenant MFB</p>
+          <p className="text-2xl md:text-3xl font-bold mb-2">{department.associationName}</p>
+          {department.accountNumber ? (
+            <div className="flex items-center justify-center gap-3 mt-4">
+              <div className="bg-white/10 backdrop-blur rounded-xl px-5 py-3">
+                <p className="text-emerald-100 text-xs mb-1">Bank</p>
+                <p className="font-bold">{department.bankName}</p>
+              </div>
+              <div className="bg-white/10 backdrop-blur rounded-xl px-5 py-3">
+                <p className="text-emerald-100 text-xs mb-1">Account Number</p>
+                <p className="font-bold font-mono text-lg tracking-wider">{department.accountNumber}</p>
+              </div>
             </div>
-            <div className="bg-white/10 backdrop-blur rounded-xl px-5 py-3">
-              <p className="text-emerald-200 text-xs mb-1">Account Number</p>
-              <p className="font-bold font-mono text-lg tracking-wider">0520003964</p>
-            </div>
-          </div>
+          ) : (
+            <p className="text-emerald-100 text-sm mt-3">Account details coming soon</p>
+          )}
         </motion.div>
       </section>
 
@@ -170,8 +178,8 @@ export default function NesaEcoHub({ onSwitchDepartment }) {
 
       {/* Footer */}
       <footer className="border-t border-gray-100 dark:border-gray-800 py-8 text-center text-sm text-gray-400 dark:text-gray-500">
-        <p>© {new Date().getFullYear()} STUVIA Eco Hub — Nigerian Economic Students Association</p>
-        <p className="mt-1">Covenant University • Economics Department • Secure FinTech Portal</p>
+        <p>© {new Date().getFullYear()} {department.hubName} — {department.associationName}</p>
+        <p className="mt-1">Covenant University • {department.courseName} Department • Secure FinTech Portal</p>
       </footer>
     </div>
   );

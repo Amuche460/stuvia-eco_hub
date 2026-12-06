@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { associationScope, getActiveDepartment } from '@/lib/activeDepartment';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,7 +77,7 @@ export default function CashReceiptPanel({ students = [], exec, onIssued }) {
       let linkedStudent = students.find(s => s.id === form.student_id);
       if (form.type === 'dues') {
         if (!linkedStudent && form.reg_no.trim()) {
-          const page = await base44.entities.Student.filter({ reg_no: form.reg_no.trim() }, { limit: 1 });
+          const page = await base44.entities.Student.filter({ reg_no: form.reg_no.trim(), ...associationScope() }, { limit: 1 });
           linkedStudent = page.items[0];
         }
         claim = await reserveDuesReceipt(linkedStudent);
@@ -88,6 +89,7 @@ export default function CashReceiptPanel({ students = [], exec, onIssued }) {
         student_level: form.level,
         student_reg_no: linkedStudent?.reg_no || form.reg_no.trim(),
         student_matric_no: form.matric_no.trim(),
+        association: getActiveDepartment().id,
         type: form.type,
         academic_session: claim?.session || academicSession(),
         amount,

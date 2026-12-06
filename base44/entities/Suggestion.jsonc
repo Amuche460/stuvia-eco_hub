@@ -10,6 +10,10 @@
       "type": "string",
       "description": "Student name"
     },
+    "association": {
+      "type": "string",
+      "description": "Departmental association the feedback is for (nesa, nuasa, cupsa). Empty means NESA (legacy records)"
+    },
     "team": {
       "type": "string",
       "enum": [
