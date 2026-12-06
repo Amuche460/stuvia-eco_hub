@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import { signOut } from '@/lib/portalAccount';
 import NesaLogo from '../components/NesaLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,8 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import {
-  LogOut, Users, Calendar, Megaphone, FileText, Bell, Loader2, Plus, X, CheckCircle, UserCheck, ExternalLink, CreditCard, Trash2, Heart
+  LogOut, Users, Calendar, Megaphone, FileText, Bell, Loader2, Plus, X, CheckCircle, UserCheck, ExternalLink, CreditCard, Trash2, Heart, Vote
 } from 'lucide-react';
+import { ELECTION_ADMIN_POSTS } from '@/lib/electionApi';
 import ApproveExecutivesPanel from '../components/executive/ApproveExecutivesPanel';
 import CashReceiptPanel from '../components/executive/CashReceiptPanel';
 import ProofDialog from '../components/executive/ProofDialog';
@@ -29,6 +31,7 @@ import useFinancialRecords from '@/hooks/useFinancialRecords';
 import AcademicSessionFilter from '@/components/payments/AcademicSessionFilter';
 import FinancialRecordStatus from '@/components/payments/FinancialRecordStatus';
 import DashboardSearchFields from '@/components/executive/DashboardSearchFields';
+import ExportToExcelButton from '@/components/executive/ExportToExcelButton';
 import useDashboardStudents from '@/hooks/useDashboardStudents';
 import { associationScope, getActiveDepartment } from '@/lib/activeDepartment';
 import { dashboardSearch, levelFromSearch } from '@/lib/dashboardSearch';
@@ -76,8 +79,14 @@ export default function ExecutiveDashboard() {
   const isWelfareExec = WELFARE_POSTS.includes(exec?.post);
   const canReadDonations = isWelfareExec || exec?.post === 'Financial Secretary' || exec?.post === 'Assistant Financial Secretary';
   const searchFilters = dashboardSearch(searchQuery, filterLevel);
-  const studentRecords = useDashboardStudents(searchFilters.level, searchFilters.search, canReadFinance);
+  const [duesStatus, setDuesStatus] = useState('all');
   const records = useFinancialRecords(session, { status: 'verified', type: filterType, ...searchFilters, sort: 'student_name' }, canReadFinance);
+  const studentRecords = useDashboardStudents(searchFilters.level, searchFilters.search, canReadFinance, {
+    status: duesStatus,
+    paidIds: records.summary.paidIds,
+    paidRegs: records.summary.paidRegs,
+    ready: !records.loading,
+  });
   const duesRecords = useFinancialRecords(session, { status: 'verified', type: 'dues', ...searchFilters, sort: 'student_name' }, canReadFinance && filterType !== 'donation');
   const donationRecords = useFinancialRecords(session, { status: 'verified', type: 'donation', ...searchFilters, sort: 'student_name' }, canReadDonations);
   const searchFields = {
@@ -148,12 +157,7 @@ export default function ExecutiveDashboard() {
   const studentUpdated = (updated) => { setStudents(prev => prev.map(s => s.id === updated.id ? updated : s)); studentRecords.refresh(); };
   const studentDeleted = (id) => { setStudents(prev => prev.filter(s => s.id !== id)); setSelectedIds(prev => prev.filter(x => x !== id)); studentRecords.refresh(); };
 
-  const handleLogout = () => {
-    localStorage.removeItem('nesa_executive_id');
-    localStorage.removeItem('nesa_student_id');
-    localStorage.removeItem('nesa_is_admin');
-    window.location.href = createPageUrl('Home');
-  };
+  const handleLogout = signOut;
 
   const toggleSelect = (id) =>
     setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -315,6 +319,13 @@ export default function ExecutiveDashboard() {
                 </Button>
               </Link>
             )}
+            {ELECTION_ADMIN_POSTS.includes(exec?.post) && (
+              <Link to="/ElectionAdmin">
+                <Button variant="outline" size="sm" className="rounded-xl text-xs border-purple-200 text-purple-700">
+                  <Vote className="w-3.5 h-3.5 mr-1" /> Elections
+                </Button>
+              </Link>
+            )}
             <Link to={createPageUrl('NesaCalendar')} onClick={() => localStorage.setItem('nesa_is_admin', 'true')}>
               <Button variant="outline" size="sm" className="rounded-xl text-xs border-purple-200 text-purple-700">
                 <Calendar className="w-3.5 h-3.5 mr-1" /> Calendar
@@ -403,6 +414,14 @@ export default function ExecutiveDashboard() {
                   <SelectItem value="donation">Donated</SelectItem>
                 </SelectContent>
               </Select>
+              <Select value={duesStatus} onValueChange={setDuesStatus}>
+                <SelectTrigger aria-label="Filter students by dues status" className="w-36 rounded-xl border-gray-200 text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Students</SelectItem>
+                  <SelectItem value="paid">Paid Dues</SelectItem>
+                  <SelectItem value="unpaid">Not Paid</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <FinancialRecordStatus records={records} />
@@ -457,7 +476,7 @@ export default function ExecutiveDashboard() {
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {filteredStudents.map(s => {
-                        const hasDues = records.summary.paidIds.includes(s.id);
+                        const hasDues = records.hasPaidDues(s);
                         return (
                           <tr key={s.id} className="hover:bg-gray-50">
                             {isFinExec && (
@@ -683,6 +702,7 @@ export default function ExecutiveDashboard() {
                     <FileText className="w-4 h-4 mr-1" /> Download Dues Payers (PDF)
                   </Button>
                 )}
+                <ExportToExcelButton session={session} executiveId={exec.id} />
                 <CashReceiptPanel
                   students={students}
                   exec={exec}

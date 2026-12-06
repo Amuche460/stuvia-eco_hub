@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import useAccount from '@/hooks/useAccount';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -43,6 +44,12 @@ export default function RegisterExecutive() {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [autoApproved, setAutoApproved] = useState(false);
+  const { user } = useAccount();
+
+  // The executive record is linked to the logged-in account's email
+  useEffect(() => {
+    if (user) setForm(f => ({ ...f, email: user.email }));
+  }, [user]);
 
   const dept = getActiveDepartment();
   const EXCO_SECRET_CODE = dept.execSecretCode;
@@ -55,6 +62,11 @@ export default function RegisterExecutive() {
       setError('Please set your term end date.');
       return;
     }
+    const today = new Date().toISOString().slice(0, 10);
+    if (form.term_end_date <= today) {
+      setError('Your term end date must be a future date (check the year).');
+      return;
+    }
 
     if (!isMatricAllowed(dept, form.matric_no)) {
       setError(`Not authorized. This portal is only for ${dept.courseName} executives. ${matricRuleText(dept)}`);
@@ -63,10 +75,10 @@ export default function RegisterExecutive() {
 
     setLoading(true);
 
-    // Check if post is already taken within this association
-    const existing = await base44.entities.Executive.filter({ post: form.post, is_active: true, is_approved: true, ...associationScope(dept.id) });
+    // Check if post is already taken in this association by someone whose term is still running
+    const existing = await base44.entities.Executive.filter({ post: form.post, is_active: true, is_approved: true, term_end_date: { $gt: today }, ...associationScope(dept.id) });
     if (existing.length > 0) {
-      setError(`The post of "${form.post}" is already occupied by an active executive.`);
+      setError(`The post of "${form.post}" is already held by ${existing[0].full_name}. If this is wrong, contact the admin.`);
       setLoading(false);
       return;
     }
@@ -175,8 +187,7 @@ export default function RegisterExecutive() {
 
             <div>
               <Label className="text-gray-700">Email *</Label>
-              <Input required type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                placeholder="your@email.com" className="mt-1 rounded-xl h-11" />
+              <Input type="email" value={form.email} readOnly className="mt-1 rounded-xl h-11 bg-gray-50 text-gray-500" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">

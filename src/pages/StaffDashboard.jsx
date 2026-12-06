@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import { signOut } from '@/lib/portalAccount';
 import NesaLogo from '../components/NesaLogo';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { LogOut, Users, Calendar, Bell, ExternalLink } from 'lucide-react';
+import { LogOut, Users, Calendar, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { academicSession } from '@/lib/duesCycle';
@@ -14,16 +15,17 @@ import { associationScope, getActiveDepartment } from '@/lib/activeDepartment';
 import useFinancialRecords from '@/hooks/useFinancialRecords';
 import AcademicSessionFilter from '@/components/payments/AcademicSessionFilter';
 import FinancialRecordStatus from '@/components/payments/FinancialRecordStatus';
+import ProofDialog from '@/components/executive/ProofDialog';
 
 export default function StaffDashboard() {
   const [staff, setStaff] = useState(null);
   const [students, setStudents] = useState([]);
   const [session, setSession] = useState(academicSession);
-  const [notifications, setNotifications] = useState([]);
   const [events, setEvents] = useState([]);
   const [filterLevel, setFilterLevel] = useState('all');
   const [filterType, setFilterType] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [proofUrl, setProofUrl] = useState('');
   const records = useFinancialRecords(session, { status: 'verified', level: filterLevel, type: filterType }, Boolean(staff));
 
   useEffect(() => {
@@ -33,25 +35,19 @@ export default function StaffDashboard() {
   }, []);
 
   const loadAll = async (sid) => {
-    const [staffList, studs, notifs, evts] = await Promise.all([
+    const [staffList, studs, evts] = await Promise.all([
       base44.entities.Staff.filter({ id: sid }),
       base44.entities.Student.filter(associationScope(), 'full_name'),
-
-      base44.entities.NesaNotification.filter(associationScope(), '-created_date', 20),
       base44.entities.NesaEvent.filter(associationScope(), 'event_date'),
     ]);
     if (!staffList.length) { window.location.href = createPageUrl('StaffSignIn'); return; }
     setStaff(staffList[0]);
     setStudents(studs);
-    setNotifications(notifs);
     setEvents(evts.filter(e => new Date(e.event_date) >= new Date()));
     setLoading(false);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('nesa_staff_id');
-    window.location.href = createPageUrl('Home');
-  };
+  const handleLogout = signOut;
 
   const levelStats = ['100','200','300','400'].map(lvl => ({
     level: lvl,
@@ -110,7 +106,6 @@ export default function StaffDashboard() {
         <Tabs defaultValue="database">
           <TabsList className="bg-gray-100 rounded-xl p-1">
             <TabsTrigger value="database" className="rounded-lg text-xs"><Users className="w-3.5 h-3.5 mr-1" /> Student DB</TabsTrigger>
-            <TabsTrigger value="notifications" className="rounded-lg text-xs"><Bell className="w-3.5 h-3.5 mr-1" /> Notifications</TabsTrigger>
             <TabsTrigger value="calendar" className="rounded-lg text-xs"><Calendar className="w-3.5 h-3.5 mr-1" /> Calendar</TabsTrigger>
           </TabsList>
 
@@ -168,9 +163,9 @@ export default function StaffDashboard() {
                         <td className="px-4 py-3 font-mono text-xs text-gray-600">{p.receipt_number || '—'}</td>
                         <td className="px-4 py-3">
                           {p.proof_url ? (
-                            <a href={p.proof_url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-700 font-medium hover:underline inline-flex items-center gap-1">
+                            <button type="button" onClick={() => setProofUrl(p.proof_url)} className="text-xs text-blue-700 font-medium hover:underline inline-flex items-center gap-1">
                               View <ExternalLink className="w-3 h-3" />
-                            </a>
+                            </button>
                           ) : '—'}
                         </td>
                       </tr>
@@ -179,26 +174,6 @@ export default function StaffDashboard() {
                 </table>
               </div>
             </div>
-          </TabsContent>
-
-          {/* Notifications */}
-          <TabsContent value="notifications" className="mt-4 space-y-3">
-            {notifications.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-400 text-sm">No notifications.</div>
-            ) : notifications.map(n => (
-              <div key={n.id} className="bg-white rounded-2xl border border-gray-100 p-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-                    <Bell className="w-4 h-4 text-blue-500" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 text-sm">{n.title}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{n.message}</p>
-                    <p className="text-xs text-gray-400 mt-1">{format(new Date(n.created_date), 'MMM d, yyyy • h:mm a')}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
           </TabsContent>
 
           {/* Calendar */}
@@ -222,6 +197,7 @@ export default function StaffDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      <ProofDialog url={proofUrl} onClose={() => setProofUrl('')} />
     </div>
   );
 }

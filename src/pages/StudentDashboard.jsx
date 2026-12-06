@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import { signOut } from '@/lib/portalAccount';
 import NesaLogo from '../components/NesaLogo';
 import ReceiptCard from '../components/receipt/ReceiptCard';
 import PullToRefresh from '../components/PullToRefresh';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   CreditCard, Heart, MessageSquare, LogOut, Receipt,
-  User, CheckCircle, Clock, XCircle, ChevronRight, Calendar
+  User, CheckCircle, Clock, XCircle, ChevronRight, Calendar, Vote
 } from 'lucide-react';
 import NotificationBell from '../components/dashboard/NotificationBell';
 import ThemeToggle from '../components/ThemeToggle';
@@ -18,6 +19,8 @@ import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { checkStudentLevel } from '../lib/studentLevel';
 import { checkStudentBirthday } from '../lib/birthdayNotifier';
+import { studentScope } from '@/lib/sessionRecords';
+import { academicSession } from '@/lib/duesCycle';
 
 export default function StudentDashboard() {
   const [student, setStudent] = useState(null);
@@ -51,7 +54,7 @@ export default function StudentDashboard() {
     setStudent(s);
     checkStudentBirthday(s);
 
-    const allPayments = await base44.entities.Payment.filter({ student_id: sid }, '-created_date');
+    const allPayments = await base44.entities.Payment.filter(studentScope(s.id, s.reg_no), '-created_date');
     setPayments(allPayments);
     setLoading(false);
   };
@@ -59,18 +62,14 @@ export default function StudentDashboard() {
   const handleRefresh = useCallback(async () => {
     const sid = localStorage.getItem('nesa_student_id');
     if (!sid) return;
-    const [students, allPayments] = await Promise.all([
-      base44.entities.Student.filter({ id: sid }),
-      base44.entities.Payment.filter({ student_id: sid }, '-created_date'),
-    ]);
-    if (students.length > 0) setStudent(students[0]);
+    const students = await base44.entities.Student.filter({ id: sid });
+    if (!students.length) return;
+    const allPayments = await base44.entities.Payment.filter(studentScope(sid, students[0].reg_no), '-created_date');
+    setStudent(students[0]);
     setPayments(allPayments);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('nesa_student_id');
-    window.location.href = createPageUrl('Home');
-  };
+  const handleLogout = signOut;
 
   if (loading) {
     return (
@@ -80,8 +79,10 @@ export default function StudentDashboard() {
     );
   }
 
-  const duesPayment = payments.find(p => p.type === 'dues' && p.status === 'verified');
-  const pendingDues = payments.find(p => p.type === 'dues' && p.status === 'pending');
+  const currentSession = academicSession();
+  const isCurrentSession = p => (p.academic_session || academicSession(p.created_date)) === currentSession;
+  const duesPayment = payments.find(p => p.type === 'dues' && p.status === 'verified' && isCurrentSession(p));
+  const pendingDues = payments.find(p => p.type === 'dues' && p.status === 'pending' && isCurrentSession(p));
   const totalDonated = payments
     .filter(p => p.type === 'donation' && p.status === 'verified')
     .reduce((sum, p) => sum + (p.amount || 0), 0);
@@ -249,13 +250,28 @@ export default function StudentDashboard() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
-              className="bg-white dark:bg-gray-800 border border-purple-100 dark:border-gray-700 rounded-2xl p-5 hover:shadow-lg transition-all cursor-pointer group col-span-2"
+              className="bg-white dark:bg-gray-800 border border-purple-100 dark:border-gray-700 rounded-2xl p-5 hover:shadow-lg transition-all cursor-pointer group"
             >
               <div className="bg-purple-50 dark:bg-purple-900/40 rounded-xl p-2.5 w-fit mb-3 group-hover:bg-purple-100 transition-colors">
                 <Receipt className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               </div>
               <h3 className="font-bold text-gray-900 dark:text-gray-100 text-sm">Payment History</h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">All transactions & receipts</p>
+            </motion.div>
+          </Link>
+
+          <Link to="/Elections" className="col-span-2 w-[calc(50%-6px)] mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="bg-white dark:bg-gray-800 border border-emerald-100 dark:border-gray-700 rounded-2xl p-5 hover:shadow-lg transition-all cursor-pointer group"
+            >
+              <div className="bg-emerald-50 dark:bg-emerald-900/40 rounded-xl p-2.5 w-fit mb-3 group-hover:bg-emerald-100 transition-colors">
+                <Vote className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <h3 className="font-bold text-gray-900 dark:text-gray-100 text-sm">Elections & Polls</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Cast your vote</p>
             </motion.div>
           </Link>
         </div>
