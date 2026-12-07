@@ -1,104 +1,157 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { UserPlus, Loader2 } from "lucide-react";
-import AuthLayout from "@/components/AuthLayout";
-import GoogleIcon from "@/components/GoogleIcon";
-import MfaFlow from "@/components/MfaFlow";
-import { MfaScreen } from "@/components/MfaParts";
-import { signInWithProvider } from "@/lib/authMfaFlow";
-import { safeReturnTo } from "@/lib/authReturnTo";
-import { getActiveDepartment } from "@/lib/activeDepartment";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
+import NesaLogo from '../components/NesaLogo';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import MobileSelect from '@/components/MobileSelect';
+import { UserPlus, ArrowLeft, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { getActiveDepartment, isMatricAllowed, matricRuleText, associationScope } from '@/lib/activeDepartment';
 
-// Account sign-up: email + password, then the emailed 6-digit code.
+const LEVEL_OPTIONS = [
+  { value: '100', label: '100 Level' },
+  { value: '200', label: '200 Level' },
+  { value: '300', label: '300 Level' },
+  { value: '400', label: '400 Level' },
+];
+
 export default function Register() {
   const dept = getActiveDepartment();
-  const returnTo = new URLSearchParams(window.location.search).has("returnTo") ? safeReturnTo() : "/SignIn";
-  const [step, setStep] = useState("form");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
+  const [form, setForm] = useState({
+    full_name: '', reg_no: '', matric_no: '', level: '', email: '', date_of_birth: '', graduation_year: ''
+  });
   const [loading, setLoading] = useState(false);
-  const [challenge, setChallenge] = useState(null);
+  const [error, setError] = useState('');
 
-  const handleRegister = async (e) => {
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    if (password !== confirm) { setError("Passwords do not match"); return; }
+    setError('');
     setLoading(true);
-    try {
-      await base44.auth.register({ email: email.trim(), password });
-      setStep("otp");
-    } catch (err) {
-      setError(err.message || "Could not create your account");
-    } finally { setLoading(false); }
+
+    if (form.matric_no && !isMatricAllowed(dept, form.matric_no)) {
+      setError(`Not authorized. This portal is only for ${dept.courseName} students. ${matricRuleText(dept)}`);
+      setLoading(false);
+      return;
+    }
+
+    const existing = await base44.entities.Student.filter({ reg_no: form.reg_no.trim(), ...associationScope(dept.id) });
+    if (existing.length > 0) {
+      setError('A student with this registration number already exists. Please sign in instead.');
+      setLoading(false);
+      return;
+    }
+
+    const student = await base44.entities.Student.create({
+      ...form,
+      reg_no: form.reg_no.trim(),
+      registration_level: form.level,
+      is_verified: true,
+      association: dept.id,
+    });
+
+    localStorage.setItem('nesa_student_id', student.id);
+
+    // Welcome email, sent without blocking the redirect
+    base44.integrations.Core.SendEmail({
+      to: form.email,
+      subject: `Welcome to the ${dept.shortCode} Portal!`,
+      body: `
+        <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; background: #f6f8f3; border-radius: 16px; padding: 32px; text-align: center;">
+          <h2 style="color: #1f2937;">Welcome to ${dept.shortCode}, ${form.full_name.split(' ')[0]}!</h2>
+          <p style="color: #374151; font-size: 15px; line-height: 1.6;">You've successfully registered on the ${dept.shortCode} Portal.</p>
+          <div style="background: #fff; border-radius: 12px; padding: 16px; margin: 20px 0; border: 1px solid #e5e7eb;">
+            <p style="margin: 0; color: #555; font-size: 13px;">Your Sign-In Credential</p>
+            <p style="margin: 8px 0 0; font-size: 22px; font-weight: bold; color: #1f2937; font-family: monospace; letter-spacing: 2px;">${form.reg_no.trim()}</p>
+            <p style="margin: 4px 0 0; color: #888; font-size: 12px;">Keep your registration number safe, you'll need it to sign in.</p>
+          </div>
+          <p style="color: #6b7280; font-size: 13px;">${dept.associationName} · Covenant University</p>
+        </div>
+      `
+    });
+
+    window.location.href = createPageUrl('StudentDashboard');
   };
 
-  const handleVerify = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      const result = await base44.auth.verifyOtp({ email: email.trim(), otpCode: code.trim() });
-      if (result.mfa_required) { setChallenge(result); return; }
-      base44.auth.setToken(result.access_token);
-      window.location.href = returnTo;
-    } catch (err) {
-      setError(err.message || "Invalid or expired code");
-    } finally { setLoading(false); }
-  };
-
-  const handleResend = async () => {
-    setError(""); setInfo("");
-    try {
-      await base44.auth.resendOtp(email.trim());
-      setInfo("A new code has been sent to your email.");
-    } catch (err) { setError(err.message || "Could not resend the code"); }
-  };
-
-  if (challenge) return <MfaScreen><MfaFlow challenge={challenge} returnTo={returnTo} /></MfaScreen>;
+  const field = 'mt-1 rounded-xl h-11 border-gray-200';
 
   return (
-    <AuthLayout
-      icon={UserPlus}
-      title={step === "form" ? "Create your account" : "Check your email"}
-      subtitle={step === "form" ? `Use the email on your ${dept.shortCode} record` : `Enter the 6-digit code sent to ${email}`}
-      footer={<>Already have an account?{" "}<Link to={`/login${window.location.search}`} className="text-primary font-medium hover:underline">Log in</Link></>}
-    >
-      {error && <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
-      {info && <div className="mb-4 p-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">{info}</div>}
-      {step === "form" ? (
-        <>
-          <Button variant="outline" className="w-full h-12 text-sm font-medium mb-6" onClick={() => signInWithProvider("google", returnTo)}>
-            <GoogleIcon className="w-5 h-5 mr-2" /> Continue with Google
-          </Button>
-          <form onSubmit={handleRegister} className="space-y-4">
-            <div className="space-y-2"><Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="h-12" /></div>
-            <div className="space-y-2"><Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="h-12" /></div>
-            <div className="space-y-2"><Label htmlFor="confirm">Confirm password</Label>
-              <Input id="confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-12" /></div>
-            <Button type="submit" className="w-full h-12 font-bold" disabled={loading}>
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create account"}
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-white dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 flex flex-col">
+      <header className="p-4 pt-safe">
+        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-emerald-700 hover:text-emerald-800 text-sm font-medium">
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </Link>
+      </header>
+
+      <div className="flex-1 flex items-start justify-center px-4 py-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="flex justify-center mb-4"><NesaLogo size="lg" /></div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-4">Create Your Account</h1>
+            <p className="text-gray-500 mt-1">Register as a {dept.shortCode} member</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-2xl border border-emerald-100 dark:border-gray-700 shadow-lg p-6 space-y-4">
+            {error && (
+              <div className="bg-red-50 text-red-600 text-sm rounded-xl p-3 border border-red-100">{error}</div>
+            )}
+
+            <div>
+              <Label className="text-gray-700 dark:text-gray-300">Full Name *</Label>
+              <Input required value={form.full_name} onChange={set('full_name')} placeholder="John Doe" className={field} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-gray-700 dark:text-gray-300">Reg Number *</Label>
+                <Input required value={form.reg_no} onChange={set('reg_no')} placeholder="e.g. 2201860" className={field} />
+              </div>
+              <div>
+                <Label className="text-gray-700 dark:text-gray-300">Matric Number</Label>
+                <Input value={form.matric_no} onChange={set('matric_no')} placeholder="Optional for 100L" className={field} />
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-gray-700 dark:text-gray-300">Level *</Label>
+              <MobileSelect value={form.level} onValueChange={(v) => setForm({ ...form, level: v })}
+                placeholder="Select your level" options={LEVEL_OPTIONS} triggerClassName={field} />
+            </div>
+
+            <div>
+              <Label className="text-gray-700 dark:text-gray-300">Email *</Label>
+              <Input required type="email" value={form.email} onChange={set('email')} placeholder="your@email.com" className={field} />
+            </div>
+
+            <div>
+              <Label className="text-gray-700 dark:text-gray-300">Date of Birth *</Label>
+              <Input required type="date" value={form.date_of_birth} onChange={set('date_of_birth')} className={field} />
+            </div>
+
+            <div>
+              <Label className="text-gray-700 dark:text-gray-300">Graduation Year *</Label>
+              <Input required value={form.graduation_year} onChange={set('graduation_year')} placeholder="e.g. 2027"
+                className={field} maxLength={4} pattern="\d{4}" />
+              <p className="text-xs text-gray-400 mt-1">The year you expect to graduate</p>
+            </div>
+
+            <Button type="submit" disabled={loading || !form.level || !form.graduation_year}
+              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl h-12 text-base shadow-lg shadow-emerald-200 dark:shadow-none">
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (<><UserPlus className="w-5 h-5 mr-2" />Register</>)}
             </Button>
+
+            <p className="text-center text-sm text-gray-500">
+              Already have an account?{' '}
+              <Link to={createPageUrl('SignIn')} className="text-emerald-700 font-medium hover:underline">Sign in</Link>
+            </p>
           </form>
-        </>
-      ) : (
-        <form onSubmit={handleVerify} className="space-y-4">
-          <Input inputMode="numeric" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" className="h-12 text-center text-lg tracking-widest" />
-          <Button type="submit" className="w-full h-12 font-bold" disabled={loading || code.trim().length < 6}>
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Verify email"}
-          </Button>
-          <button type="button" onClick={handleResend} className="w-full text-sm text-primary hover:underline">Resend code</button>
-        </form>
-      )}
-    </AuthLayout>
+        </motion.div>
+      </div>
+    </div>
   );
 }

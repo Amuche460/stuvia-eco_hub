@@ -5,7 +5,6 @@ import PaymentHistory from './pages/PaymentHistory';
 import NesaCalendar from './pages/NesaCalendar';
 import UpdateProfile from './pages/UpdateProfile';
 import { applyDepartmentTheme, getActiveDepartment } from '@/lib/activeDepartment';
-import AccountGate from '@/components/auth/AccountGate';
 
 // The four student tabs stay mounted while the student area is open, so each tab
 // keeps its scroll position and current view state when switching between them.
@@ -17,8 +16,6 @@ const TAB_PAGES = [
 ];
 const TAB_KEYS = TAB_PAGES.map(t => t.page);
 const OTHER_STUDENT_PAGES = ['PayDues', 'Donate', 'Suggestions', 'Elections'];
-// Pages outside the student area that also need a signed-in account
-const ACCOUNT_PAGES = ['ExecutiveDashboard', 'ElectionAdmin', 'StaffDashboard', 'RegisterExecutive', 'RegisterStaff'];
 
 export default function Layout({ children, currentPageName }) {
   const isTabPage = TAB_KEYS.includes(currentPageName);
@@ -73,7 +70,6 @@ export default function Layout({ children, currentPageName }) {
       `}</style>
 
       <div style={{ paddingBottom: isStudentArea ? 'calc(56px + env(safe-area-inset-bottom))' : '0' }}>
-        <AccountGate required={isStudentArea || ACCOUNT_PAGES.includes(currentPageName)}>
         {isStudentArea ? (
           <>
             <div className={isTabPage ? '' : 'hidden'}>
@@ -86,7 +82,6 @@ export default function Layout({ children, currentPageName }) {
             {!isTabPage && children}
           </>
         ) : children}
-        </AccountGate>
       </div>
 
       {isStudentArea && <StudentTabBar activeTab={isTabPage ? currentPageName : ''} />}

@@ -62,6 +62,7 @@ import SignIn from './pages/SignIn';
 import Splash from './pages/Splash';
 import StaffDashboard from './pages/StaffDashboard';
 import StaffSignIn from './pages/StaffSignIn';
+import StaffVerifyOtp from './pages/StaffVerifyOtp';
 import StudentDashboard from './pages/StudentDashboard';
 import StudentProfileDetail from './pages/StudentProfileDetail';
 import StudentProfiles from './pages/StudentProfiles';
@@ -86,6 +87,7 @@ export const PAGES = {
     "Splash": Splash,
     "StaffDashboard": StaffDashboard,
     "StaffSignIn": StaffSignIn,
+    "StaffVerifyOtp": StaffVerifyOtp,
     "StudentDashboard": StudentDashboard,
     "StudentProfileDetail": StudentProfileDetail,
     "StudentProfiles": StudentProfiles,

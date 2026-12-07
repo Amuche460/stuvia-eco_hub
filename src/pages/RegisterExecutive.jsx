@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import useAccount from '@/hooks/useAccount';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -44,12 +43,6 @@ export default function RegisterExecutive() {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [autoApproved, setAutoApproved] = useState(false);
-  const { user } = useAccount();
-
-  // The executive record is linked to the logged-in account's email
-  useEffect(() => {
-    if (user) setForm(f => ({ ...f, email: user.email }));
-  }, [user]);
 
   const dept = getActiveDepartment();
   const EXCO_SECRET_CODE = dept.execSecretCode;
@@ -187,7 +180,8 @@ export default function RegisterExecutive() {
 
             <div>
               <Label className="text-gray-700">Email *</Label>
-              <Input type="email" value={form.email} readOnly className="mt-1 rounded-xl h-11 bg-gray-50 text-gray-500" />
+              <Input required type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                placeholder="your@email.com" className="mt-1 rounded-xl h-11" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
