@@ -5,6 +5,7 @@ import { Loader2, Plus, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { adminCall, formatWAT } from '@/lib/electionApi';
 import StatusBadge from '../StatusBadge';
+import { getActiveDepartment } from '@/lib/activeDepartment';
 
 export default function AdminElectionList() {
   const { data, isLoading, error } = useQuery({ queryKey: ['admin-elections'], queryFn: () => adminCall('list') });
@@ -12,7 +13,7 @@ export default function AdminElectionList() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500 dark:text-gray-400">Create, publish and manage NESA elections.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">Create, publish and manage {getActiveDepartment().shortCode} elections.</p>
         <Link to="/ElectionAdmin?mode=new"><Button className="rounded-xl bg-purple-700 hover:bg-purple-800 font-bold"><Plus className="w-4 h-4 mr-1" />New election</Button></Link>
       </div>
       {isLoading && <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-purple-600" /></div>}

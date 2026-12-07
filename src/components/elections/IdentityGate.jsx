@@ -3,6 +3,7 @@ import { ShieldCheck, Loader2, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { authCall, getToken, setToken, clearToken } from '@/lib/electionApi';
+import { getActiveDepartment } from '@/lib/activeDepartment';
 
 // Confirms the person on this device owns the record's email before any election access.
 export default function IdentityGate({ subjectType, subjectId, children }) {
@@ -49,7 +50,7 @@ export default function IdentityGate({ subjectType, subjectId, children }) {
       <div>
         <h2 className="font-bold text-gray-900 dark:text-gray-100">Verify it's you</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          {state === 'code' ? `Enter the 6-digit code sent to ${email}.` : 'To protect every vote, we send a one-time code to the email on your NESA record.'}
+          {state === 'code' ? `Enter the 6-digit code sent to ${email}.` : `To protect every vote, we send a one-time code to the email on your ${getActiveDepartment().shortCode} record.`}
         </p>
       </div>
       {error && <p className="text-sm text-red-600 bg-red-50 dark:bg-red-900/30 rounded-xl p-2">{error}</p>}

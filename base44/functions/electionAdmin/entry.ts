@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import * as XLSX from 'npm:xlsx@0.18.5';
 import {
-  DEPARTMENT, effectiveStatus, allPositions, getSession, getExecutive, getElection, isElectionAdmin, computeResults, logAudit,
+  departmentOf, effectiveStatus, allPositions, getSession, getExecutive, getElection, isElectionAdmin, computeResults, logAudit,
 } from '../../shared/elections.ts';
 
 const VISIBILITY = ['confidential', 'public_after_close', 'live'];
@@ -66,6 +66,9 @@ export default async function(req) {
     const ex = await getExecutive(base44, session.subject_id);
     if (!isElectionAdmin(ex)) return bad('Only the Senate President, President and Vice Presidents can manage elections.', 403);
     const sr = base44.asServiceRole.entities;
+    // Executives only manage their own department's elections
+    const DEPARTMENT = departmentOf(ex);
+    const association = DEPARTMENT.toLowerCase();
     const withStatus = (e) => ({ ...e, effective_status: effectiveStatus(e) });
 
     if (body.action === 'list') {
@@ -110,6 +113,7 @@ export default async function(req) {
           title: `New election: ${e.title}`,
           message: `Voting opens ${opens} (WAT). Open Elections & Polls from your dashboard to view the candidates.`,
           type: 'announcement',
+          association,
         });
         await logAudit(base44, e.id, ex, 'published');
         return Response.json({ election: withStatus(updated) });
@@ -143,7 +147,7 @@ export default async function(req) {
         if (status !== 'closed') return bad('Results can only be published after voting closes.', 409);
         if (e.result_visibility === 'confidential') return bad('This election is set to Confidential results, so results stay with administrators.', 409);
         const updated = await sr.Election.update(e.id, { status: 'results_published', results_published_at: new Date().toISOString() });
-        await sr.NesaNotification.create({ title: `Results published: ${e.title}`, message: 'Official results are now available in Elections & Polls.', type: 'announcement' });
+        await sr.NesaNotification.create({ title: `Results published: ${e.title}`, message: 'Official results are now available in Elections & Polls.', type: 'announcement', association });
         await logAudit(base44, e.id, ex, 'results_published');
         return Response.json({ election: withStatus(updated) });
       }

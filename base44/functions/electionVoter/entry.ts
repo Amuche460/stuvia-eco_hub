@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
-  DEPARTMENT, effectiveStatus, allPositions, getSession, getStudent, getElection, studentEligible, computeResults,
+  departmentOf, effectiveStatus, allPositions, getSession, getStudent, getElection, studentEligible, computeResults,
 } from '../../shared/elections.ts';
 
 const HIDDEN = ['draft', 'archived'];
@@ -36,8 +36,10 @@ export default async function(req) {
     const session = await getSession(base44, body.token, 'student');
     if (!session) return Response.json({ error: 'Please verify your identity to continue.', code: 'auth' }, { status: 401 });
     const student = await getStudent(base44, session.subject_id);
-    if (!studentEligible(student)) return Response.json({ error: 'Only verified, current NESA members can take part in elections.' }, { status: 403 });
+    if (!studentEligible(student)) return Response.json({ error: 'Only current students of the association can take part in elections.' }, { status: 403 });
     const sr = base44.asServiceRole.entities;
+    // Students only see and vote in their own department's elections
+    const DEPARTMENT = departmentOf(student);
 
     if (body.action === 'list') {
       const page = await sr.Election.filter({ department: DEPARTMENT, kind: 'election', status: { $nin: HIDDEN } }, { sort: '-opens_at', limit: 50 });

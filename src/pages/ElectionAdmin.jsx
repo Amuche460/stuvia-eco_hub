@@ -6,6 +6,7 @@ import IdentityGate from '@/components/elections/IdentityGate';
 import AdminElectionList from '@/components/elections/admin/AdminElectionList';
 import ElectionEditor from '@/components/elections/admin/ElectionEditor';
 import AdminElectionDetail from '@/components/elections/admin/AdminElectionDetail';
+import { getActiveDepartment } from '@/lib/activeDepartment';
 
 export default function ElectionAdmin() {
   const [params] = useSearchParams();
@@ -21,7 +22,7 @@ export default function ElectionAdmin() {
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <Vote className="w-5 h-5 text-purple-700 dark:text-purple-300" />
-          <h1 className="font-bold text-gray-900 dark:text-gray-100">Election Administration</h1>
+          <h1 className="font-bold text-gray-900 dark:text-gray-100">{getActiveDepartment().shortCode} Election Administration</h1>
         </div>
       </header>
       <main className="max-w-4xl mx-auto px-4 py-5">

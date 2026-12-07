@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getSession, getStudent, getExecutive, studentEligible, isElectionAdmin } from '../../shared/elections.ts';
+import { getSession, getStudent, getExecutive, studentEligible, isElectionAdmin, departmentOf } from '../../shared/elections.ts';
 
 const CODE_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -20,7 +20,7 @@ async function loadSubject(base44, type, id) {
   if (type === 'student') {
     const st = await getStudent(base44, id);
     if (!st) return { error: 'Student record not found. Please sign in again.', status: 404 };
-    if (!studentEligible(st)) return { error: 'Only verified, current NESA members can take part in elections.', status: 403 };
+    if (!studentEligible(st)) return { error: 'Only current students of the association can take part in elections.', status: 403 };
     return { record: st };
   }
   const ex = await getExecutive(base44, id);
@@ -64,12 +64,13 @@ export default async function(req) {
         code_hash: await sha256(`${id}:${code}`),
         expires_at: new Date(Date.now() + CODE_TTL_MS).toISOString(),
       });
+      const dept = departmentOf(sub.record);
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: sub.record.email,
-        from_name: 'NESA Elections',
+        from_name: `${dept} Elections`,
         category: 'transactional',
-        subject: `Your NESA Elections code: ${code}`,
-        body: `<p>Hello ${sub.record.full_name || ''},</p><p>Your verification code for NESA Elections & Polls is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in 10 minutes. If you did not request this, you can ignore this email.</p>`,
+        subject: `Your ${dept} Elections code: ${code}`,
+        body: `<p>Hello ${sub.record.full_name || ''},</p><p>Your verification code for ${dept} Elections & Polls is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in 10 minutes. If you did not request this, you can ignore this email.</p>`,
       });
       return Response.json({ sent: true, email: maskEmail(sub.record.email) });
     }

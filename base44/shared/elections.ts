@@ -1,7 +1,12 @@
 // Shared election rules used by the auth, voter and admin functions.
 
 export const ADMIN_POSTS = ['Senate President', 'President', 'Vice President Male', 'Vice President Female'];
-export const DEPARTMENT = 'NESA';
+// Each departmental association runs its own elections. Records without an association are NESA (legacy).
+export const departmentOf = (record) => String(record?.association || 'nesa').toUpperCase();
+const associationQuery = (code) => {
+  const id = code.toLowerCase();
+  return id === 'nesa' ? { $in: [null, '', 'nesa'] } : id;
+};
 
 const notFoundToNull = (e) => (e?.status === 404 ? null : Promise.reject(e));
 
@@ -23,7 +28,7 @@ export function minGradYear(at) {
 }
 
 export function studentEligible(st, at = Date.now()) {
-  return !!st && st.is_verified === true && (!st.graduation_year || Number(st.graduation_year) >= minGradYear(at));
+  return !!st && (!st.graduation_year || Number(st.graduation_year) >= minGradYear(at));
 }
 
 export function isElectionAdmin(ex) {
@@ -65,7 +70,7 @@ async function allPages(entity, query) {
 export async function eligibleCount(base44, e) {
   const at = Math.min(Date.now(), Date.parse(e.closes_at));
   return base44.asServiceRole.entities.Student.count({
-    is_verified: true,
+    association: associationQuery(e.department || 'NESA'),
     created_date: { $lt: e.closes_at },
     graduation_year: { $gte: String(minGradYear(at)) },
   });
