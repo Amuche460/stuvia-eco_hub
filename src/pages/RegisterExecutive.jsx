@@ -43,7 +43,7 @@ export default function RegisterExecutive() {
   const [submitted, setSubmitted] = useState(false);
   const [autoApproved, setAutoApproved] = useState(false);
 
-  const EXCO_SECRET_CODE = 'STUVIA_ECOHUB';
+  const EXCO_SECRET_CODE = 'DEPTRA_ECOHUB';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
