@@ -158,7 +158,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-gray-100 dark:border-gray-800 py-8 text-center text-sm text-gray-400 dark:text-gray-500">
-        <p>© {new Date().getFullYear()} STUVIA Eco Hub — Nigerian Economic Students Association</p>
+        <p>© {new Date().getFullYear()} Deptra Eco Hub — Nigerian Economic Students Association</p>
         <p className="mt-1">Economics Department • Secure FinTech Portal</p>
       </footer>
     </div>

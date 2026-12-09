@@ -55,12 +55,12 @@ export async function sendDuesReminders(students, payments) {
             </p>
             <div style="background: #1a6b62; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
               <p style="color: #fff; font-size: 16px; font-weight: bold; margin: 0;">
-                Log in to the STUVIA portal and tap "Pay Dues" to complete your payment.
+                Log in to the Deptra portal and tap "Pay Dues" to complete your payment.
               </p>
             </div>
             <p style="color: #6b7280; font-size: 13px;">Regards,</p>
             <p style="color: #1a6b62; font-weight: bold; font-size: 15px; margin-top: 4px;">NESA Executive Team 💚</p>
-            <p style="color: #9ca3af; font-size: 11px; margin-top: 20px;">Nigerian Economic Students Association — STUVIA eco hub</p>
+            <p style="color: #9ca3af; font-size: 11px; margin-top: 20px;">Nigerian Economic Students Association — Deptra eco hub</p>
           </div>
         `,
       });

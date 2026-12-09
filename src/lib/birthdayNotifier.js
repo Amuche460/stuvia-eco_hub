@@ -19,7 +19,7 @@ const BIRTHDAY_EMAIL_HTML = (firstName) => `
     </div>
     <p style="color: #6b7280; font-size: 14px;">Warm regards,</p>
     <p style="color: #1a6b62; font-weight: bold; font-size: 16px; margin-top: 4px;">NESA Executive Team 💚</p>
-    <p style="color: #9ca3af; font-size: 12px; margin-top: 24px;">Nigerian Economic Students Association — STUVIA eco hub · Covenant University</p>
+    <p style="color: #9ca3af; font-size: 12px; margin-top: 24px;">Nigerian Economic Students Association — Deptra eco hub · Covenant University</p>
   </div>
 `;
 
